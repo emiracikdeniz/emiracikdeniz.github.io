@@ -1,1078 +1,512 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>trefanya</title>
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"/>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        body {
-            background: #0b0e1a;
-            color: #e0f2fe;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-        /* Animated Background */
-        #bg-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -2;
-            background: #0b0e1a;
-        }
-        .neon-glow {
-            text-shadow: 0 0 10px #0f0, 0 0 20px #0f0, 0 0 40px #0f0;
-        }
-        .neon-blue {
-            text-shadow: 0 0 10px #00d4ff, 0 0 20px #00d4ff;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Niko AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05080f;--s:#0b1220;--card:#0e1825;--b:#172030;
+  --g:#00ffaa;--b2:#38c8ff;--r:#ff5757;--y:#ffc947;
+  --t:#ddeeff;--m:#3d6080;
+  --fd:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t);font-family:var(--fb);overflow-x:hidden;cursor:none}
+#cur{width:10px;height:10px;background:var(--g);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;mix-blend-mode:screen;transition:transform .12s,background .2s}
+#cur-r{width:32px;height:32px;border:1px solid rgba(0,255,170,.35);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transition:left .08s,top .08s}
+body::after{content:'';position:fixed;inset:0;background:linear-gradient(rgba(0,255,170,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,170,.018) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
 
-        /* Ticker */
-        #ticker {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            background: #ff1493;
-            color: #fff;
-            padding: 6px 0;
-            z-index: 9999;
-            overflow: hidden;
-            white-space: nowrap;
-            box-shadow: 0 0 20px #ff1493;
-            font-weight: bold;
-            font-size: 1.1rem;
-        }
-        #ticker span {
-            display: inline-block;
-            padding-left: 100%;
-            animation: ticker-scroll 25s linear infinite;
-        }
-        @keyframes ticker-scroll {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-200%); }
-        }
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:16px 44px;background:rgba(5,8,15,.8);backdrop-filter:blur(22px);border-bottom:1px solid rgba(255,255,255,.03)}
+.logo{font-family:var(--fd);font-weight:800;font-size:20px;color:var(--g);display:flex;align-items:center;gap:9px;cursor:pointer;letter-spacing:-1px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--g);animation:blink 2s infinite;flex-shrink:0}
+.nav-links{display:flex;gap:32px}
+.nav-links a{color:var(--m);text-decoration:none;font-size:13px;transition:color .2s;cursor:pointer}
+.nav-links a:hover{color:var(--t)}
+.nav-btn{background:var(--g);color:#05080f;font-family:var(--fd);font-weight:700;font-size:13px;padding:9px 22px;border:none;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.nav-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,255,170,.28)}
 
-        /* Login Screen */
-        #login-screen {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: #0b0e1a;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 10000;
-            flex-direction: column;
-        }
-        #login-screen h1 {
-            font-size: 4rem;
-            color: #0f0;
-            text-shadow: 0 0 30px #0f0;
-            margin-bottom: 30px;
-            letter-spacing: 5px;
-        }
-        #login-screen input {
-            padding: 12px 20px;
-            margin: 8px;
-            border: 2px solid #0f0;
-            border-radius: 30px;
-            background: transparent;
-            color: #0f0;
-            font-size: 1.1rem;
-            width: 280px;
-            outline: none;
-            transition: 0.3s;
-        }
-        #login-screen input:focus {
-            box-shadow: 0 0 20px #0f0;
-        }
-        #login-screen button {
-            padding: 12px 40px;
-            border: none;
-            border-radius: 30px;
-            background: #0f0;
-            color: #0b0e1a;
-            font-weight: bold;
-            font-size: 1.2rem;
-            cursor: pointer;
-            margin-top: 15px;
-            transition: 0.3s;
-        }
-        #login-screen button:hover {
-            box-shadow: 0 0 30px #0f0;
-            transform: scale(1.05);
-        }
-        #login-error {
-            color: #ff4444;
-            margin-top: 10px;
-            font-weight: bold;
-        }
+/* PAGES */
+.page{display:none;position:relative;z-index:2}
+.page.on{display:block}
+#page-chat.on{display:flex}
 
-        /* Main App */
-        #app {
-            display: none;
-            padding: 60px 20px 20px;
-            max-width: 1200px;
-            margin: auto;
-        }
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:110px 24px 80px;position:relative;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+.o1{width:420px;height:420px;background:rgba(0,255,170,.07);top:5%;left:-12%;animation:fl 9s ease-in-out infinite alternate}
+.o2{width:360px;height:360px;background:rgba(56,200,255,.06);top:25%;right:-12%;animation:fl 9s 3s ease-in-out infinite alternate}
+.o3{width:260px;height:260px;background:rgba(255,87,87,.04);bottom:8%;left:28%;animation:fl 9s 6s ease-in-out infinite alternate}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;background:rgba(0,255,170,.07);border:1px solid rgba(0,255,170,.18);padding:5px 15px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--g);margin-bottom:28px;animation:fup .7s both}
+.hero h1{font-family:var(--fd);font-weight:800;font-size:clamp(52px,9vw,110px);line-height:.9;letter-spacing:-3px;margin-bottom:28px;animation:fup .7s .1s both}
+.t1{display:block;color:var(--t)}
+.t2{display:block;background:linear-gradient(120deg,var(--g),var(--b2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{max-width:460px;font-size:16px;color:var(--m);line-height:1.65;margin-bottom:44px;animation:fup .7s .2s both}
+.hbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:fup .7s .3s both}
+.bp{background:var(--g);color:#05080f;font-family:var(--fd);font-weight:700;font-size:14px;padding:13px 30px;border:none;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.bp:hover{transform:translateY(-3px);box-shadow:0 14px 38px rgba(0,255,170,.32)}
+.bs{background:transparent;color:var(--t);font-family:var(--fd);font-weight:600;font-size:14px;padding:13px 30px;border:1px solid var(--b);cursor:pointer;transition:border-color .2s,color .2s}
+.bs:hover{border-color:var(--g);color:var(--g)}
+.scroll-ind{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;animation:fup 1s .6s both}
+.scroll-ind span{font-size:10px;letter-spacing:3px;color:var(--m);text-transform:uppercase}
+.sline{width:1px;height:36px;background:linear-gradient(var(--g),transparent);animation:sp 2s infinite}
 
-        /* Header */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            padding: 10px 0;
-            border-bottom: 2px solid #0f0;
-            margin-bottom: 30px;
-        }
-        header h1 {
-            color: #0f0;
-            font-size: 2.5rem;
-            text-shadow: 0 0 20px #0f0;
-        }
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-        .user-info span {
-            color: #00d4ff;
-            font-weight: bold;
-        }
-        .user-info button {
-            background: #ff1493;
-            border: none;
-            padding: 6px 16px;
-            border-radius: 20px;
-            color: #fff;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        .user-info button:hover {
-            opacity: 0.8;
-        }
+/* STATS */
+.stats{display:flex;justify-content:center;gap:56px;flex-wrap:wrap;padding:36px 24px;border-top:1px solid var(--b);border-bottom:1px solid var(--b);position:relative;z-index:2}
+.stat{text-align:center}
+.sn{font-family:var(--fd);font-size:34px;font-weight:800;color:var(--g);letter-spacing:-1px;display:block}
+.sl{font-size:11px;color:var(--m);letter-spacing:1px;margin-top:3px}
 
-        /* Admin Panel */
-        #admin-panel {
-            background: rgba(0, 255, 0, 0.05);
-            border: 1px solid #0f0;
-            border-radius: 16px;
-            padding: 20px;
-            margin-bottom: 30px;
-            display: none;
-        }
-        #admin-panel h3 {
-            color: #ff1493;
-            margin-bottom: 15px;
-        }
-        .admin-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-        .admin-grid input, .admin-grid textarea, .admin-grid select {
-            padding: 10px;
-            border-radius: 10px;
-            border: 1px solid #0f0;
-            background: #111;
-            color: #e0f2fe;
-            flex: 1 1 200px;
-        }
-        .admin-grid button {
-            background: #0f0;
-            color: #000;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 10px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .admin-grid button:hover {
-            box-shadow: 0 0 20px #0f0;
-        }
+/* SECTIONS */
+.sec{padding:90px 24px;position:relative;z-index:2}
+.inn{max-width:1080px;margin:0 auto}
+.tag{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--g);margin-bottom:14px;display:block}
+.stitle{font-family:var(--fd);font-size:clamp(30px,4.5vw,52px);font-weight:800;letter-spacing:-2px;line-height:1.05;margin-bottom:16px}
+.ssub{font-size:14px;color:var(--m);line-height:1.7;max-width:440px;margin-bottom:52px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px}
+.fc{background:var(--card);padding:30px 26px;border:1px solid var(--b);transition:border-color .25s,transform .25s;position:relative;overflow:hidden}
+.fc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,255,170,.04),transparent);opacity:0;transition:opacity .3s}
+.fc:hover{border-color:rgba(0,255,170,.25);transform:translateY(-4px)}
+.fc:hover::before{opacity:1}
+.fi{font-size:26px;margin-bottom:14px;display:block}
+.ft{font-family:var(--fd);font-size:14px;font-weight:700;margin-bottom:7px}
+.fd2{font-size:12px;color:var(--m);line-height:1.65}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:600px){.pg{grid-template-columns:1fr}}
+.pc{background:var(--card);border:1px solid var(--b);padding:36px 32px;transition:border-color .25s,transform .25s}
+.pc:hover{border-color:var(--b2);transform:translateY(-4px)}
+.pi{font-size:36px;margin-bottom:16px;display:block}
+.pn{font-family:var(--fd);font-size:20px;font-weight:800;margin-bottom:8px}
+.pd{font-size:13px;color:var(--m);line-height:1.65;margin-bottom:18px}
+.pbadge{display:inline-block;padding:4px 12px;background:rgba(56,200,255,.09);border:1px solid rgba(56,200,255,.25);color:var(--b2);font-size:10px;letter-spacing:2px;text-transform:uppercase}
+.cta{text-align:center;padding:110px 24px;background:radial-gradient(ellipse at center,rgba(0,255,170,.055) 0%,transparent 65%);position:relative;z-index:2}
+.cta .stitle{margin-bottom:14px}
+.cta p{color:var(--m);font-size:15px;margin-bottom:38px}
+footer{border-top:1px solid var(--b);padding:36px 44px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;position:relative;z-index:2}
+.fl{font-family:var(--fd);font-weight:800;font-size:17px;color:var(--g)}
+.fc2{font-size:11px;color:var(--m)}
+.flinks{display:flex;gap:22px}
+.flinks a{font-size:11px;color:var(--m);text-decoration:none;cursor:pointer;transition:color .2s}
+.flinks a:hover{color:var(--g)}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
+.rv.vis{opacity:1;transform:none}
 
-        /* Posts */
-        #posts {
-            display: flex;
-            flex-direction: column;
-            gap: 25px;
-            margin-top: 20px;
-        }
-        .post {
-            background: rgba(0, 255, 0, 0.03);
-            border-left: 4px solid #0f0;
-            padding: 18px;
-            border-radius: 12px;
-            box-shadow: 0 0 20px rgba(0, 255, 0, 0.1);
-        }
-        .post h2 {
-            color: #0f0;
-            font-size: 1.6rem;
-        }
-        .post-meta {
-            color: #00d4ff;
-            font-size: 0.85rem;
-            margin: 5px 0 12px;
-        }
-        .post-body {
-            margin: 10px 0;
-            line-height: 1.5;
-        }
-        .post-actions {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-            margin-top: 12px;
-            flex-wrap: wrap;
-        }
-        .post-actions button {
-            background: transparent;
-            border: none;
-            color: #0f0;
-            cursor: pointer;
-            font-size: 1.1rem;
-            transition: 0.2s;
-        }
-        .post-actions button:hover {
-            text-shadow: 0 0 15px #0f0;
-            transform: scale(1.1);
-        }
-        .post-actions .like-btn.liked {
-            color: #ff1493;
-        }
-        .comment-section {
-            margin-top: 15px;
-            padding: 10px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 10px;
-        }
-        .comment-section input {
-            padding: 8px 12px;
-            border-radius: 20px;
-            border: 1px solid #0f0;
-            background: #111;
-            color: #e0f2fe;
-            width: 70%;
-            margin-right: 10px;
-        }
-        .comment-section button {
-            background: #00d4ff;
-            border: none;
-            padding: 8px 18px;
-            border-radius: 20px;
-            font-weight: bold;
-            color: #000;
-            cursor: pointer;
-        }
-        .comment-list {
-            margin-top: 10px;
-            max-height: 200px;
-            overflow-y: auto;
-        }
-        .comment-item {
-            border-bottom: 1px solid #333;
-            padding: 6px 0;
-            font-size: 0.9rem;
-        }
-        .comment-item strong {
-            color: #00d4ff;
-        }
+/* ═══ FULLSCREEN CHAT ═══ */
+#page-chat{position:fixed;inset:0;z-index:300;background:var(--bg);flex-direction:column}
+.chat-nav{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:rgba(5,8,15,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--b);flex-shrink:0}
+.chat-logo{font-family:var(--fd);font-weight:800;font-size:18px;color:var(--g);display:flex;align-items:center;gap:8px}
+.online-dot{width:8px;height:8px;border-radius:50%;background:#00ff88;box-shadow:0 0 8px #00ff88;animation:blink 2s infinite}
+.chat-status{font-size:11px;color:var(--m);letter-spacing:1px}
+.close-btn{background:rgba(255,87,87,.1);border:1px solid rgba(255,87,87,.25);color:var(--r);font-size:13px;padding:7px 16px;cursor:pointer;font-family:var(--fd);transition:background .2s}
+.close-btn:hover{background:rgba(255,87,87,.2)}
 
-        /* Poll */
-        #poll-section {
-            background: rgba(0, 212, 255, 0.05);
-            border: 1px solid #00d4ff;
-            border-radius: 16px;
-            padding: 20px;
-            margin: 30px 0;
-        }
-        #poll-section h3 {
-            color: #00d4ff;
-        }
-        .poll-option {
-            display: block;
-            margin: 8px 0;
-            cursor: pointer;
-        }
-        .poll-option input {
-            margin-right: 10px;
-        }
-        #poll-result {
-            margin-top: 10px;
-            font-weight: bold;
-            color: #0f0;
-        }
+/* MODE TABS */
+.mode-bar{padding:10px 20px;background:rgba(5,8,15,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--b);flex-shrink:0;display:flex;gap:6px;flex-wrap:wrap}
+.mpill{background:transparent;border:1px solid var(--b);color:var(--m);font-size:11px;padding:5px 13px;cursor:pointer;font-family:var(--fd);transition:all .2s;letter-spacing:.5px}
+.mpill.act{background:rgba(0,255,170,.1);border-color:var(--g);color:var(--g)}
 
-        /* AI Assistant */
-        #ai-assistant {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 999;
-        }
-        #ai-toggle {
-            background: #0f0;
-            border: none;
-            border-radius: 50%;
-            width: 65px;
-            height: 65px;
-            font-size: 2rem;
-            color: #000;
-            cursor: pointer;
-            box-shadow: 0 0 30px #0f0;
-            transition: 0.3s;
-        }
-        #ai-toggle:hover {
-            transform: scale(1.1);
-        }
-        #ai-box {
-            display: none;
-            background: #111;
-            border: 2px solid #0f0;
-            border-radius: 16px;
-            padding: 15px;
-            width: 300px;
-            max-height: 400px;
-            overflow-y: auto;
-            position: absolute;
-            bottom: 80px;
-            right: 0;
-            box-shadow: 0 0 40px rgba(0, 255, 0, 0.3);
-        }
-        #ai-box .ai-msg {
-            margin: 5px 0;
-            padding: 8px;
-            border-radius: 10px;
-            background: #1a1f2e;
-        }
-        #ai-box .ai-msg.user {
-            background: #0f0;
-            color: #000;
-            text-align: right;
-        }
-        #ai-box input {
-            width: 100%;
-            padding: 8px;
-            border-radius: 20px;
-            border: 1px solid #0f0;
-            background: #0b0e1a;
-            color: #e0f2fe;
-            margin-top: 8px;
-        }
-        #ai-box .voice-btn {
-            background: #00d4ff;
-            border: none;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            font-size: 1.2rem;
-            cursor: pointer;
-            margin-top: 5px;
-        }
+/* MESSAGES */
+.chat-body{flex:1;overflow-y:auto;padding:24px 20px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
+.chat-body::-webkit-scrollbar{width:3px}
+.chat-body::-webkit-scrollbar-thumb{background:var(--b);border-radius:2px}
+.msg{display:flex;gap:10px;align-items:flex-end;animation:msgIn .3s ease both}
+.msg.user{flex-direction:row-reverse;align-self:flex-end;max-width:75%}
+.msg.niko{align-self:flex-start;max-width:78%}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;font-family:var(--fd);font-weight:800}
+.av.n{background:linear-gradient(135deg,var(--g),var(--b2));color:#05080f}
+.av.u{background:var(--b);color:var(--m);font-size:16px}
+.bubble{padding:11px 16px;font-size:14px;line-height:1.6;position:relative}
+.niko .bubble{background:var(--card);border:1px solid var(--b);border-bottom-left-radius:0}
+.user .bubble{background:rgba(0,255,170,.08);border:1px solid rgba(0,255,170,.18);color:var(--g);border-bottom-right-radius:0}
+.bubble time{display:block;font-size:10px;color:var(--m);margin-top:5px;letter-spacing:.5px}
+.chat-canvas{width:100%;max-width:300px;border:1px solid var(--b);margin-top:10px;display:block;border-radius:2px}
+.vid-wrap{position:relative;display:inline-block;margin-top:10px}
+.vid-wrap canvas{display:block;border:1px solid var(--b)}
+.play-ico{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;background:rgba(0,0,0,.3);pointer-events:none}
 
-        /* Badges */
-        .badge {
-            display: inline-block;
-            background: #ff1493;
-            color: #fff;
-            padding: 2px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            margin: 3px;
-        }
-        .badge-earned {
-            background: #0f0;
-            color: #000;
-        }
+/* TYPING */
+.typing-bubble{display:flex;gap:5px;align-items:center;padding:12px 16px}
+.td{width:7px;height:7px;border-radius:50%;background:var(--m);animation:tb 1.2s infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
 
-        /* Responsive */
-        @media (max-width: 600px) {
-            #login-screen h1 { font-size: 2.5rem; }
-            header h1 { font-size: 1.8rem; }
-            .admin-grid input, .admin-grid textarea { flex: 1 1 100%; }
-            #ai-box { width: 260px; right: -20px; }
-        }
+/* CHIPS */
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:8px 20px;flex-shrink:0}
+.chip{background:var(--card);border:1px solid var(--b);color:var(--t);font-size:12px;padding:6px 13px;cursor:pointer;font-family:var(--fb);transition:border-color .2s,color .2s;white-space:nowrap}
+.chip:hover{border-color:var(--g);color:var(--g)}
 
-        /* Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #0b0e1a; }
-        ::-webkit-scrollbar-thumb { background: #0f0; border-radius: 10px; }
-    </style>
+/* INPUT */
+.chat-footer{padding:12px 20px 16px;background:rgba(5,8,15,.85);backdrop-filter:blur(16px);border-top:1px solid var(--b);flex-shrink:0}
+.irow{display:flex;border:1px solid var(--b);background:var(--card);transition:border-color .25s}
+.irow:focus-within{border-color:rgba(0,255,170,.3)}
+#msg-in{flex:1;background:transparent;border:none;outline:none;padding:13px 18px;font-size:14px;color:var(--t);font-family:var(--fb)}
+#msg-in::placeholder{color:var(--m)}
+.sbtn{background:var(--g);border:none;padding:13px 20px;cursor:pointer;font-size:16px;color:#05080f;transition:background .2s}
+.sbtn:hover{background:#00e898}
+.sbtn:disabled{background:var(--b);cursor:not-allowed}
+.ihint{font-size:10px;color:var(--m);margin-top:6px;letter-spacing:.5px;text-align:center}
+
+@keyframes fup{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes fl{from{transform:translateY(0)}to{transform:translateY(-36px)}}
+@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
+@keyframes sp{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
 </head>
 <body>
+<div id="cur"></div><div id="cur-r"></div>
 
-    <!-- Ticker -->
-    <div id="ticker"><span id="ticker-text">✨ Hoş geldiniz trefanya'ya! Neon pembe haber şeridi ✨</span></div>
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="showPage('home')"><div class="dot"></div>Niko</div>
+  <div class="nav-links">
+    <a onclick="goSection('ozellikler')">Özellikler</a>
+    <a onclick="goSection('platform')">Platform</a>
+    <a onclick="goSection('cta')">İndir</a>
+  </div>
+  <button class="nav-btn" onclick="showPage('chat')">💬 Niko ile Konuş</button>
+</nav>
 
-    <!-- Background Canvas -->
-    <canvas id="bg-canvas"></canvas>
-
-    <!-- Login Screen -->
-    <div id="login-screen">
-        <h1>trefanya</h1>
-        <input type="text" id="login-user" placeholder="Kullanıcı Adı" />
-        <input type="password" id="login-pass" placeholder="Şifre" />
-        <button id="login-btn">Giriş Yap</button>
-        <button id="register-btn" style="background:#00d4ff; margin-top:5px;">Kayıt Ol</button>
-        <div id="login-error"></div>
+<!-- ══ HOME ══ -->
+<div id="page-home" class="page on">
+  <div class="hero">
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+    <div class="eyebrow"><div class="dot"></div>Türkçe Yapay Zeka Asistan</div>
+    <h1><span class="t1">Merhaba,</span><span class="t2">ben Niko.</span></h1>
+    <p>Ders notundan kod yazmaya, matematikten görsel oluşturmaya — her şeyde yanındayım.</p>
+    <div class="hbtns">
+      <button class="bp" onclick="showPage('chat')">💬 Şimdi Konuş</button>
+      <button class="bs" onclick="goSection('ozellikler')">Özellikleri Gör ↓</button>
     </div>
+    <div class="scroll-ind"><span>Kaydır</span><div class="sline"></div></div>
+  </div>
 
-    <!-- Main App -->
-    <div id="app">
+  <div class="stats rv">
+    <div class="stat"><span class="sn" data-t="15">0</span><span class="sl">Temel Özellik</span></div>
+    <div class="stat"><span class="sn" data-t="2">0</span><span class="sl">Platform</span></div>
+    <div class="stat"><span class="sn" data-t="7">0</span><span class="sl">Dil Desteği</span></div>
+    <div class="stat"><span class="sn" data-t="24">0</span><span class="sl">Saat Erişim</span></div>
+  </div>
 
-        <header>
-            <h1>trefanya</h1>
-            <div class="user-info">
-                <span id="current-user">Misafir</span>
-                <span id="badge-display"></span>
-                <button id="logout-btn">Çıkış</button>
-            </div>
-        </header>
-
-        <!-- Admin Panel -->
-        <div id="admin-panel">
-            <h3>👑 Admin Paneli</h3>
-            <div class="admin-grid">
-                <input type="text" id="post-title" placeholder="Başlık" />
-                <textarea id="post-content" placeholder="İçerik" rows="2"></textarea>
-                <input type="file" id="post-file" />
-                <button id="add-post-btn">➕ Gönderi Ekle</button>
-                <input type="text" id="ticker-input" placeholder="Yeni şerit metni" />
-                <button id="update-ticker-btn">🔄 Şerit Güncelle</button>
-                <select id="week-user-select"><option value="">Haftanın Üyesi Seç</option></select>
-                <button id="set-week-user-btn">⭐ Seç</button>
-                <div style="flex:1 1 100%;">
-                    <input type="text" id="poll-question" placeholder="Anket sorusu" />
-                    <input type="text" id="poll-options" placeholder="Seçenekler (virgülle)" />
-                    <button id="create-poll-btn">📊 Anket Oluştur</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Poll -->
-        <div id="poll-section">
-            <h3 id="poll-question-display">Anket yok</h3>
-            <div id="poll-options-container"></div>
-            <div id="poll-result"></div>
-        </div>
-
-        <!-- Posts -->
-        <div id="posts"></div>
-
-        <!-- AI Assistant -->
-        <div id="ai-assistant">
-            <button id="ai-toggle">🤖</button>
-            <div id="ai-box">
-                <div id="ai-messages"><div class="ai-msg">Merhaba, ben Niko! Nasıl yardımcı olabilirim?</div></div>
-                <input type="text" id="ai-input" placeholder="Mesaj yaz..." />
-                <button class="voice-btn" id="ai-voice-btn">🎤</button>
-            </div>
-        </div>
-
+  <section class="sec" id="ozellikler">
+    <div class="inn">
+      <span class="tag rv">— Yetenekler</span>
+      <h2 class="stitle rv">Niko neler yapabilir?</h2>
+      <p class="ssub rv">Tek asistan, sonsuz yetenek.</p>
+      <div class="fg">
+        <div class="fc rv"><span class="fi">📝</span><div class="ft">Ders Notu Çıkarma</div><div class="fd2">PDF, ses ve görsellerden otomatik not oluşturur.</div></div>
+        <div class="fc rv"><span class="fi">💻</span><div class="ft">Kod Yazma & Debug</div><div class="fd2">Her dilde kod yazar, hataları anında bulur.</div></div>
+        <div class="fc rv"><span class="fi">🧮</span><div class="ft">Matematik Çözücü</div><div class="fd2">Karmaşık denklemleri adım adım çözer.</div></div>
+        <div class="fc rv"><span class="fi">✍️</span><div class="ft">İnsan Gibi Yazı</div><div class="fd2">Gerçek bir insan gibi doğal metinler üretir.</div></div>
+        <div class="fc rv"><span class="fi">🎙️</span><div class="ft">Sesli & Görüntülü</div><div class="fd2">Sesle konuş, video analiz et.</div></div>
+        <div class="fc rv"><span class="fi">🖼️</span><div class="ft">Görsel Üretimi</div><div class="fd2">Metinden fotoğraf oluşturur — soyut, gerçekçi, sanatsal.</div></div>
+        <div class="fc rv"><span class="fi">🎬</span><div class="ft">Video & Animasyon</div><div class="fd2">Metinden canlı animasyon ve video sahnesi üretir.</div></div>
+        <div class="fc rv"><span class="fi">🎓</span><div class="ft">Ders Koçluğu</div><div class="fd2">Her derste kişisel öğretmen gibi rehberlik eder.</div></div>
+        <div class="fc rv"><span class="fi">🔗</span><div class="ft">Google Entegrasyonu</div><div class="fd2">Drive, Gmail, Docs ve Takvim'e erişir.</div></div>
+        <div class="fc rv"><span class="fi">📄</span><div class="ft">Dosya Oluşturma</div><div class="fd2">PDF, PPTX, DOCX formatında dışa aktarır.</div></div>
+        <div class="fc rv"><span class="fi">🗺️</span><div class="ft">Navigasyon</div><div class="fd2">Harita, yol tarifi ve yer önerileri sunar.</div></div>
+        <div class="fc rv"><span class="fi">🎮</span><div class="ft">Bota Karşı Oyun</div><div class="fd2">Satranç, trivia ve kelime oyunları.</div></div>
+      </div>
     </div>
+  </section>
 
-    <script>
-        // ------------------------------------------------------------------
-        // DATA LAYER (LocalStorage as "database")
-        // ------------------------------------------------------------------
-        const DB = {
-            get(key, def) {
-                try { return JSON.parse(localStorage.getItem('trefanya_'+key)) || def; } catch { return def; }
-            },
-            set(key, val) {
-                localStorage.setItem('trefanya_'+key, JSON.stringify(val));
-            }
-        };
+  <section class="sec" id="platform">
+    <div class="inn">
+      <span class="tag rv">— Platform</span>
+      <h2 class="stitle rv">Her yerde seninle.</h2>
+      <p class="ssub rv">Android veya Windows — fark etmez.</p>
+      <div class="pg">
+        <div class="pc rv"><span class="pi">📱</span><div class="pn">Android</div><p class="pd">APK olarak yükle. Sesli asistan ve kamera entegrasyonu ile tam güç.</p><span class="pbadge">APK İndir</span></div>
+        <div class="pc rv"><span class="pi">🖥️</span><div class="pn">Windows</div><p class="pd">Masaüstü uygulaması. Dosya sistemi ve sistem tepsisi desteği.</p><span class="pbadge">EXE İndir</span></div>
+      </div>
+    </div>
+  </section>
 
-        // Initialize
-        if (!DB.get('users', null)) {
-            DB.set('users', { 'emir': 'qazwsxedc' });
-        }
-        if (!DB.get('posts', null)) {
-            DB.set('posts', []);
-        }
-        if (!DB.get('comments', null)) {
-            DB.set('comments', {});
-        }
-        if (!DB.get('likes', null)) {
-            DB.set('likes', {});
-        }
-        if (!DB.get('badges', null)) {
-            DB.set('badges', {});
-        }
-        if (!DB.get('ticker', null)) {
-            DB.set('ticker', '✨ Hoş geldiniz trefanya\'ya! Neon pembe haber şeridi ✨');
-        }
-        if (!DB.get('poll', null)) {
-            DB.set('poll', { question: 'Anket yok', options: [], votes: {} });
-        }
-        if (!DB.get('weekUser', null)) {
-            DB.set('weekUser', null);
-        }
+  <div class="cta rv" id="cta">
+    <h2 class="stitle">Hazır mısın?</h2>
+    <p>Niko ile yapay zekanın gücünü bugün keşfet.</p>
+    <button class="bp" onclick="showPage('chat')">💬 Niko ile Konuş →</button>
+  </div>
 
-        // ------------------------------------------------------------------
-        // STATE
-        // ------------------------------------------------------------------
-        let currentUser = null;
-        let isAdmin = false;
-        let aiKey = 'AQ.Ab8RN6L_3jwAEFV13X96VcxMXdPvZI8-2n1hEQX_rLuLqqleYw'; // Google AI Studio key
+  <footer>
+    <div class="fl">Niko</div>
+    <div class="fc2">© 2025 Niko AI · Tüm hakları saklıdır.</div>
+    <div class="flinks"><a>Gizlilik</a><a>Şartlar</a><a>İletişim</a></div>
+  </footer>
+</div>
 
-        // ------------------------------------------------------------------
-        // DOM REFS
-        // ------------------------------------------------------------------
-        const loginScreen = document.getElementById('login-screen');
-        const app = document.getElementById('app');
-        const loginUser = document.getElementById('login-user');
-        const loginPass = document.getElementById('login-pass');
-        const loginError = document.getElementById('login-error');
-        const loginBtn = document.getElementById('login-btn');
-        const registerBtn = document.getElementById('register-btn');
-        const logoutBtn = document.getElementById('logout-btn');
-        const currentUserSpan = document.getElementById('current-user');
-        const badgeDisplay = document.getElementById('badge-display');
-        const adminPanel = document.getElementById('admin-panel');
-        const postsDiv = document.getElementById('posts');
-        const tickerSpan = document.getElementById('ticker-text');
+<!-- ══ FULLSCREEN CHAT ══ -->
+<div id="page-chat" class="page">
+  <div class="chat-nav">
+    <div class="chat-logo"><div class="online-dot"></div>Niko<span class="chat-status">· çevrimiçi</span></div>
+    <button class="close-btn" onclick="showPage('home')">✕ Ana Sayfa</button>
+  </div>
 
-        // Admin inputs
-        const postTitle = document.getElementById('post-title');
-        const postContent = document.getElementById('post-content');
-        const postFile = document.getElementById('post-file');
-        const addPostBtn = document.getElementById('add-post-btn');
-        const tickerInput = document.getElementById('ticker-input');
-        const updateTickerBtn = document.getElementById('update-ticker-btn');
-        const weekUserSelect = document.getElementById('week-user-select');
-        const setWeekUserBtn = document.getElementById('set-week-user-btn');
-        const pollQuestion = document.getElementById('poll-question');
-        const pollOptions = document.getElementById('poll-options');
-        const createPollBtn = document.getElementById('create-poll-btn');
+  <div class="mode-bar" id="mode-bar">
+    <button class="mpill act" onclick="setMode('sohbet',this)">💬 Sohbet</button>
+    <button class="mpill" onclick="setMode('kod',this)">💻 Kod</button>
+    <button class="mpill" onclick="setMode('matematik',this)">🧮 Matematik</button>
+    <button class="mpill" onclick="setMode('gorsel',this)">🖼️ Görsel Üret</button>
+    <button class="mpill" onclick="setMode('video',this)">🎬 Video Üret</button>
+    <button class="mpill" onclick="setMode('not',this)">📝 Not Çıkar</button>
+    <button class="mpill" onclick="setMode('yazi',this)">✍️ Yazı Yaz</button>
+    <button class="mpill" onclick="setMode('teshis',this)">🩺 Teşhis</button>
+  </div>
 
-        // Poll
-        const pollQuestionDisplay = document.getElementById('poll-question-display');
-        const pollOptionsContainer = document.getElementById('poll-options-container');
-        const pollResult = document.getElementById('poll-result');
+  <div class="chat-body" id="chat-body"></div>
+  <div class="chips" id="chips"></div>
 
-        // AI
-        const aiToggle = document.getElementById('ai-toggle');
-        const aiBox = document.getElementById('ai-box');
-        const aiMessages = document.getElementById('ai-messages');
-        const aiInput = document.getElementById('ai-input');
-        const aiVoiceBtn = document.getElementById('ai-voice-btn');
+  <div class="chat-footer">
+    <div class="irow">
+      <input id="msg-in" placeholder="Niko'ya bir şey sor..." onkeydown="if(event.key==='Enter')send()">
+      <button class="sbtn" id="sbtn" onclick="send()">➤</button>
+    </div>
+    <div class="ihint" id="hint">Enter ile gönder · Niko hemen yanıt verir</div>
+  </div>
+</div>
 
-        // ------------------------------------------------------------------
-        // LOGIN / REGISTER
-        // ------------------------------------------------------------------
-        function login(username, password) {
-            const users = DB.get('users', {});
-            if (users[username] && users[username] === password) {
-                currentUser = username;
-                isAdmin = (username === 'emir');
-                loginScreen.style.display = 'none';
-                app.style.display = 'block';
-                currentUserSpan.textContent = username;
-                if (isAdmin) adminPanel.style.display = 'block';
-                else adminPanel.style.display = 'none';
-                updateBadges();
-                renderAll();
-                populateWeekUserSelect();
-                return true;
-            }
-            return false;
-        }
+<script>
+// CURSOR
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx-5+'px';cur.style.top=my-5+'px'});
+(function a(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx-16+'px';ring.style.top=ry-16+'px';requestAnimationFrame(a)})();
+document.querySelectorAll('button,a,input').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='scale(2.2)';cur.style.background='var(--b2)'});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='scale(1)';cur.style.background='var(--g)'});
+});
 
-        loginBtn.addEventListener('click', () => {
-            const u = loginUser.value.trim();
-            const p = loginPass.value.trim();
-            if (!u || !p) { loginError.textContent = 'Kullanıcı adı ve şifre gerekli.'; return; }
-            if (login(u, p)) {
-                loginError.textContent = '';
-            } else {
-                loginError.textContent = 'Hatalı giriş!';
-            }
-        });
+// PAGE
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  if(id==='chat'&&!chatInited){initChat();chatInited=true}
+}
+function goSection(id){
+  showPage('home');
+  setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),50);
+}
 
-        registerBtn.addEventListener('click', () => {
-            const u = loginUser.value.trim();
-            const p = loginPass.value.trim();
-            if (!u || !p) { loginError.textContent = 'Kullanıcı adı ve şifre gerekli.'; return; }
-            const users = DB.get('users', {});
-            if (users[u]) { loginError.textContent = 'Bu kullanıcı zaten var.'; return; }
-            users[u] = p;
-            DB.set('users', users);
-            loginError.textContent = 'Kayıt başarılı! Giriş yapabilirsiniz.';
-            loginUser.value = '';
-            loginPass.value = '';
-        });
+// REVEAL
+const obs=new IntersectionObserver(es=>es.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('vis'),i*55)}),{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
 
-        logoutBtn.addEventListener('click', () => {
-            currentUser = null;
-            isAdmin = false;
-            app.style.display = 'none';
-            loginScreen.style.display = 'flex';
-            currentUserSpan.textContent = 'Misafir';
-            adminPanel.style.display = 'none';
-        });
+// COUNTERS
+new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  const el=e.target,t=+el.dataset.t;let c=0;
+  const tm=setInterval(()=>{c=Math.min(c+t/40,t);el.textContent=Math.floor(c)+(t===24?'/7':'+');if(c>=t)clearInterval(tm)},28);
+}),{threshold:.5}).observe(document.querySelector('.stats'));
 
-        // ------------------------------------------------------------------
-        // RENDER POSTS
-        // ------------------------------------------------------------------
-        function renderPosts() {
-            const posts = DB.get('posts', []);
-            const comments = DB.get('comments', {});
-            const likes = DB.get('likes', {});
-            postsDiv.innerHTML = '';
-            if (!posts.length) {
-                postsDiv.innerHTML = '<p style="text-align:center;color:#888;">Henüz gönderi yok.</p>';
-                return;
-            }
-            // Ters sırala (en yeni önce)
-            for (let i = posts.length-1; i >= 0; i--) {
-                const p = posts[i];
-                const pid = p.id;
-                const comms = comments[pid] || [];
-                const likeCount = likes[pid] ? likes[pid].count || 0 : 0;
-                const userLiked = likes[pid] && likes[pid].users && likes[pid].users.includes(currentUser);
+// ═══ CHAT ENGINE ═══
+let mode='sohbet',chatInited=false;
+const chips_data={
+  sohbet:['Kendini tanıt 👋','Ne yapabilirsin?','Bir şaka anlat 😄','Bugün hava nasıl?'],
+  kod:['Python kodu yaz','JavaScript örneği ver','Hata ayıkla','Algoritma açıkla'],
+  matematik:['3x²+5x-2=0 çöz','İntegral hesapla','Olasılık sorusu','Geometri problemi'],
+  gorsel:['Gece şehri çiz 🌃','Soyut sanat üret 🎨','Uzay manzarası 🚀','Ormanda gün batımı 🌅'],
+  video:['Parçacık animasyonu ✨','Dalga efekti 🌊','Logo animasyonu 🎯','Neon ışık şovu 💡'],
+  not:['Fizik dersi özetle','Tarih notları çıkar','Biyoloji konusu','Kimya formülleri'],
+  yazi:['Makale yaz','E-posta taslağı','Kısa hikaye','CV özeti'],
+  teshis:['Baş ağrısı nedenleri','Yorgunluk sebepleri','Grip belirtileri','Uyku sorunları'],
+};
+const hints={
+  sohbet:'Niko seninle sohbet ediyor 💬',
+  kod:'Kod modunda — dil belirt ya da direkt yaz 💻',
+  matematik:'Denklemi yaz, adım adım çözeyim 🧮',
+  gorsel:'Ne çizmemi istiyorsun? Tarif et 🖼️',
+  video:'Sahneyi anlat, animasyon hazırlayayım 🎬',
+  not:'Konuyu yaz veya metni yapıştır 📝',
+  yazi:'Ne yazmamı istersin? ✍️',
+  teshis:'Semptomlarını yaz, bilgi vereyim 🩺',
+};
+const placeholders={
+  sohbet:"Niko'ya bir şey sor...",
+  kod:'Hangi kodu yazmamı istersin?',
+  matematik:'Denklemi yaz (örn: 3x²+5x-2=0)',
+  gorsel:'Ne çizmemi istiyorsun?',
+  video:'Hangi animasyonu yapayım?',
+  not:'Hangi konuda not çıkarayım?',
+  yazi:'Ne yazmamı istersin?',
+  teshis:'Semptomlarını anlat...',
+};
+const modeGreets={
+  sohbet:'Sohbet modundayız! 😊 Ne konuşalım?',
+  kod:'Kod modu açık! 💻 Hangi dilde yazayım?',
+  matematik:'Matematik modundayız! 🧮 Soruyu ver, çözeyim.',
+  gorsel:'Görsel üretim modu! 🖼️ Ne çizmemi istersin?',
+  video:'Video modu açık! 🎬 Hangi sahneyi canlandırayım?',
+  not:'Not çıkarma modu! 📝 Konuyu veya metni ver.',
+  yazi:'Yazı modundayız! ✍️ Ne yazmamı istersin?',
+  teshis:'Teşhis destek modu. 🩺 Semptomlarını anlat. (Bu bilgilendirme amaçlıdır, doktor tavsiyesinin yerini tutmaz.)',
+};
 
-                const div = document.createElement('div');
-                div.className = 'post';
-                div.innerHTML = `
-                    <h2>${p.title || 'Başlıksız'}</h2>
-                    <div class="post-meta">${p.author || 'Anonim'} • ${new Date(p.date).toLocaleString()}</div>
-                    ${p.file ? `<div><img src="${p.file}" style="max-width:100%;max-height:200px;border-radius:8px;"/></div>` : ''}
-                    <div class="post-body">${p.content || ''}</div>
-                    <div class="post-actions">
-                        <button class="like-btn ${userLiked?'liked':''}" data-pid="${pid}"><i class="fas fa-heart"></i> ${likeCount}</button>
-                        <button class="comment-toggle" data-pid="${pid}"><i class="fas fa-comment"></i> Yorumlar (${comms.length})</button>
-                        ${isAdmin ? `<button class="delete-post" data-pid="${pid}" style="color:#ff4444;"><i class="fas fa-trash"></i></button>` : ''}
-                    </div>
-                    <div class="comment-section" id="comment-section-${pid}" style="display:none;">
-                        <input type="text" placeholder="Yorum yaz..." class="comment-input" data-pid="${pid}" />
-                        <button class="comment-submit" data-pid="${pid}">Gönder</button>
-                        <div class="comment-list" id="comment-list-${pid}">
-                            ${comms.map(c => `<div class="comment-item"><strong>${c.author}</strong>: ${c.text}</div>`).join('')}
-                        </div>
-                    </div>
-                `;
-                postsDiv.appendChild(div);
-            }
+function setMode(m,btn){
+  mode=m;
+  document.querySelectorAll('.mpill').forEach(b=>b.classList.remove('act'));
+  btn.classList.add('act');
+  document.getElementById('hint').textContent=hints[m];
+  document.getElementById('msg-in').placeholder=placeholders[m]||"Yaz...";
+  renderChips();
+  addMsg('niko',modeGreets[m]);
+}
 
-            // Event listeners
-            document.querySelectorAll('.like-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const pid = this.dataset.pid;
-                    if (!currentUser) { alert('Lütfen giriş yapın.'); return; }
-                    toggleLike(pid);
-                });
-            });
+function renderChips(){
+  const c=document.getElementById('chips');
+  c.innerHTML='';
+  (chips_data[mode]||[]).forEach(q=>{
+    const b=document.createElement('button');
+    b.className='chip';b.textContent=q;
+    b.onclick=()=>{document.getElementById('msg-in').value=q;send()};
+    c.appendChild(b);
+  });
+}
 
-            document.querySelectorAll('.comment-toggle').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const pid = this.dataset.pid;
-                    const section = document.getElementById(`comment-section-${pid}`);
-                    section.style.display = section.style.display === 'none' ? 'block' : 'none';
-                });
-            });
+function initChat(){
+  addMsg('niko','Merhaba! 👋 Ben Niko.\nSana nasıl yardımcı olabilirim?\nYukarıdan bir mod seç ya da direkt yaz!');
+  renderChips();
+}
 
-            document.querySelectorAll('.comment-submit').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const pid = this.dataset.pid;
-                    const input = document.querySelector(`.comment-input[data-pid="${pid}"]`);
-                    const text = input.value.trim();
-                    if (!text || !currentUser) return;
-                    addComment(pid, text);
-                    input.value = '';
-                });
-            });
+function addMsg(who,text,extra=null){
+  const body=document.getElementById('chat-body');
+  const wrap=document.createElement('div');
+  wrap.className=`msg ${who}`;
+  const now=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+  const av=who==='niko'?`<div class="av n">N</div>`:`<div class="av u">👤</div>`;
+  let content=text.replace(/\n/g,'<br>');
+  if(extra==='image') content+=`<canvas class="chat-canvas" id="c${Date.now()}" width="300" height="190"></canvas>`;
+  if(extra==='video') content+=`<div class="vid-wrap"><canvas id="v${Date.now()}" width="300" height="170"></canvas><div class="play-ico">▶</div></div>`;
+  wrap.innerHTML=av+`<div class="bubble">${content}<time>${now}</time></div>`;
+  body.appendChild(wrap);
+  body.scrollTop=body.scrollHeight;
+  if(extra==='image'){const cv=wrap.querySelector('canvas');setTimeout(()=>drawImg(cv,text),80)}
+  if(extra==='video'){const cv=wrap.querySelector('canvas');setTimeout(()=>animVid(cv),80)}
+  return wrap;
+}
 
-            document.querySelectorAll('.delete-post').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    if (confirm('Bu gönderiyi silmek istediğinize emin misiniz?')) {
-                        deletePost(this.dataset.pid);
-                    }
-                });
-            });
-        }
+function showTyping(){
+  const body=document.getElementById('chat-body');
+  const d=document.createElement('div');
+  d.className='msg niko';d.id='typ';
+  d.innerHTML=`<div class="av n">N</div><div class="bubble typing-bubble"><div class="td"></div><div class="td"></div><div class="td"></div></div>`;
+  body.appendChild(d);body.scrollTop=body.scrollHeight;
+}
+function removeTyping(){document.getElementById('typ')?.remove()}
 
-        // ------------------------------------------------------------------
-        // POST CRUD
-        // ------------------------------------------------------------------
-        function addPost(title, content, fileData) {
-            const posts = DB.get('posts', []);
-            const id = Date.now().toString(36) + Math.random().toString(36).substr(2,5);
-            posts.push({
-                id,
-                title: title || 'Başlıksız',
-                content: content || '',
-                author: currentUser || 'Anonim',
-                date: Date.now(),
-                file: fileData || null
-            });
-            DB.set('posts', posts);
-            renderAll();
-            checkBadges();
-        }
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
 
-        function deletePost(pid) {
-            let posts = DB.get('posts', []);
-            posts = posts.filter(p => p.id !== pid);
-            DB.set('posts', posts);
-            renderAll();
-        }
+async function send(){
+  const inp=document.getElementById('msg-in');
+  const txt=inp.value.trim();if(!txt)return;
+  addMsg('user',txt);inp.value='';
+  document.getElementById('sbtn').disabled=true;
+  document.getElementById('chips').innerHTML='';
+  showTyping();
 
-        // ------------------------------------------------------------------
-        // LIKES
-        // ------------------------------------------------------------------
-        function toggleLike(pid) {
-            const likes = DB.get('likes', {});
-            if (!likes[pid]) likes[pid] = { count: 0, users: [] };
-            const idx = likes[pid].users.indexOf(currentUser);
-            if (idx > -1) {
-                likes[pid].users.splice(idx, 1);
-                likes[pid].count--;
-            } else {
-                likes[pid].users.push(currentUser);
-                likes[pid].count++;
-            }
-            DB.set('likes', likes);
-            renderPosts();
-        }
+  if(mode==='gorsel'){
+    await delay(1300);removeTyping();
+    addMsg('niko',`Tamam! "${txt}" için görsel oluşturuyorum... 🎨 Buyur!`,'image');
+    document.getElementById('sbtn').disabled=false;renderChips();return;
+  }
+  if(mode==='video'){
+    await delay(1500);removeTyping();
+    addMsg('niko',`"${txt}" animasyonu hazır! 🎬 İzleyebilirsin.`,'video');
+    document.getElementById('sbtn').disabled=false;renderChips();return;
+  }
 
-        // ------------------------------------------------------------------
-        // COMMENTS
-        // ------------------------------------------------------------------
-        function addComment(pid, text) {
-            const comments = DB.get('comments', {});
-            if (!comments[pid]) comments[pid] = [];
-            comments[pid].push({ author: currentUser, text, date: Date.now() });
-            DB.set('comments', comments);
-            renderPosts();
-            checkBadges();
-        }
+  // Claude API
+  const sys={
+    sohbet:'Sen Niko adında bir yapay zeka asistansın. Türkçe konuşursun. Kısa, samimi, enerjik ve insan gibi cümleler kullanırsın. Asla robotik veya resmi konuşmazsın. 1-3 cümle yeterli. Emoji kullanırsın ama abartmazsın.',
+    kod:'Sen Niko adında bir yapay zeka asistansın. Türkçe konuşursun. Kod yazarken kısa açıklama ekle, sonra kodu markdown bloğu içinde ver. Samimi ve direkt ol.',
+    matematik:'Sen Niko adında bir yapay zeka asistansın. Türkçe konuşursun. Matematik sorularını adım adım çöz. Her adımı kısaca açıkla. Net ve anlaşılır ol.',
+    not:'Sen Niko adında bir yapay zeka asistansın. Türkçe konuşursun. Not çıkarırken madde madde, başlıklı ve özlü yaz. Gereksiz şeyleri atla.',
+    yazi:'Sen Niko adında bir yapay zeka asistansın. Türkçe konuşursun. Yazı yazarken doğal, akıcı ve insan gibi bir üslup kullan.',
+    teshis:'Sen Niko adında bir yapay zeka asistansın. Türkçe konuşursun. Semptomlar hakkında genel bilgi verirsin ama her yanıtın sonunda "Bir doktora danışmanı öneririm." cümlesini eklersin. Kısa ve net ol.',
+  }[mode]||'Sen Niko adında kısa ve samimi cevaplar veren Türkçe bir yapay zeka asistansın.';
 
-        // ------------------------------------------------------------------
-        // TICKER
-        // ------------------------------------------------------------------
-        function updateTicker(text) {
-            DB.set('ticker', text);
-            tickerSpan.textContent = text;
-        }
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:[{role:'user',content:txt}]})
+    });
+    const data=await res.json();
+    removeTyping();
+    addMsg('niko',data.content?.[0]?.text||'Bir sorun oluştu, tekrar dener misin? 🙏');
+  }catch{
+    removeTyping();
+    addMsg('niko','Bağlantı hatası oluştu. 🙏 Tekrar dener misin?');
+  }
+  document.getElementById('sbtn').disabled=false;
+  renderChips();
+}
 
-        // ------------------------------------------------------------------
-        // POLL
-        // ------------------------------------------------------------------
-        function renderPoll() {
-            const poll = DB.get('poll', { question: 'Anket yok', options: [], votes: {} });
-            pollQuestionDisplay.textContent = poll.question || 'Anket yok';
-            pollOptionsContainer.innerHTML = '';
-            pollResult.textContent = '';
-            if (!poll.options || !poll.options.length) {
-                pollOptionsContainer.innerHTML = '<p>Henüz anket yok.</p>';
-                return;
-            }
-            const totalVotes = Object.values(poll.votes).reduce((a,b) => a+b, 0);
-            poll.options.forEach(opt => {
-                const label = document.createElement('label');
-                label.className = 'poll-option';
-                const count = poll.votes[opt] || 0;
-                const pct = totalVotes ? Math.round((count/totalVotes)*100) : 0;
-                label.innerHTML = `<input type="radio" name="poll-vote" value="${opt}" /> ${opt} (${count} oy, %${pct})`;
-                pollOptionsContainer.appendChild(label);
-            });
-            const voteBtn = document.createElement('button');
-            voteBtn.textContent = 'Oy Ver';
-            voteBtn.style.background = '#0f0';
-            voteBtn.style.border = 'none';
-            voteBtn.style.padding = '8px 20px';
-            voteBtn.style.borderRadius = '20px';
-            voteBtn.style.fontWeight = 'bold';
-            voteBtn.style.cursor = 'pointer';
-            voteBtn.addEventListener('click', () => {
-                const selected = document.querySelector('input[name="poll-vote"]:checked');
-                if (!selected) { alert('Bir seçenek seçin.'); return; }
-                if (!currentUser) { alert('Giriş yapın.'); return; }
-                const poll = DB.get('poll', {});
-                if (!poll.votes) poll.votes = {};
-                poll.votes[selected.value] = (poll.votes[selected.value] || 0) + 1;
-                DB.set('poll', poll);
-                renderPoll();
-                checkBadges();
-            });
-            pollOptionsContainer.appendChild(voteBtn);
-        }
+// ══ CANVAS IMAGE GENERATOR ══
+function drawImg(canvas,prompt){
+  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  const palettes=[
+    ['#0d1b2a','#1b4332','#00c896'],
+    ['#1a1a2e','#16213e','#e94560'],
+    ['#0f0c29','#302b63','#a8edea'],
+    ['#141e30','#243b55','#f9d423'],
+    ['#0b0c10','#1f2833','#45a29e'],
+  ];
+  const p=palettes[Math.floor(Math.random()*palettes.length)];
+  const g=ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,p[0]);g.addColorStop(.55,p[1]);g.addColorStop(1,p[2]);
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  // stars
+  for(let i=0;i<55;i++){
+    ctx.beginPath();ctx.arc(Math.random()*w,Math.random()*h*.65,Math.random()*1.5,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${Math.random()*.85+.15})`;ctx.fill();
+  }
+  // glowing orbs
+  for(let i=0;i<7;i++){
+    const x=Math.random()*w,y=Math.random()*h,r=15+Math.random()*55;
+    const rg=ctx.createRadialGradient(x,y,0,x,y,r);
+    rg.addColorStop(0,p[2]+'99');rg.addColorStop(1,'transparent');
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=rg;ctx.fill();
+  }
+  // horizon
+  const hg=ctx.createLinearGradient(0,h*.55,0,h);
+  hg.addColorStop(0,p[2]+'55');hg.addColorStop(1,p[2]+'00');
+  ctx.fillStyle=hg;ctx.fillRect(0,h*.55,w,h*.45);
+  // label
+  ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='10px DM Sans';
+  ctx.fillText('✨ Niko tarafından oluşturuldu',8,h-8);
+}
 
-        function createPoll(question, optionsArr) {
-            const poll = { question, options: optionsArr, votes: {} };
-            DB.set('poll', poll);
-            renderPoll();
-        }
-
-        // ------------------------------------------------------------------
-        // BADGES
-        // ------------------------------------------------------------------
-        function checkBadges() {
-            if (!currentUser) return;
-            const badges = DB.get('badges', {});
-            if (!badges[currentUser]) badges[currentUser] = [];
-            const userBadges = badges[currentUser];
-            const posts = DB.get('posts', []);
-            const comments = DB.get('comments', {});
-            const likes = DB.get('likes', {});
-            let allComments = 0;
-            for (let pid in comments) allComments += comments[pid].filter(c => c.author === currentUser).length;
-            let allLikes = 0;
-            for (let pid in likes) if (likes[pid].users.includes(currentUser)) allLikes++;
-
-            const badgeList = [];
-            if (posts.some(p => p.author === currentUser)) badgeList.push('📝 İlk Gönderi');
-            if (allComments >= 3) badgeList.push('💬 Yorumcu');
-            if (allLikes >= 5) badgeList.push('❤️ Beğenen');
-            if (DB.get('weekUser', null) === currentUser) badgeList.push('⭐ Haftanın Üyesi');
-
-            const newBadges = badgeList.filter(b => !userBadges.includes(b));
-            if (newBadges.length) {
-                userBadges.push(...newBadges);
-                DB.set('badges', badges);
-                updateBadges();
-                alert(`🎉 Yeni rozet kazandınız: ${newBadges.join(', ')}`);
-            }
-        }
-
-        function updateBadges() {
-            if (!currentUser) return;
-            const badges = DB.get('badges', {});
-            const userBadges = badges[currentUser] || [];
-            badgeDisplay.innerHTML = userBadges.map(b => `<span class="badge badge-earned">${b}</span>`).join(' ');
-        }
-
-        // ------------------------------------------------------------------
-        // WEEK USER
-        // ------------------------------------------------------------------
-        function populateWeekUserSelect() {
-            const users = DB.get('users', {});
-            weekUserSelect.innerHTML = '<option value="">Haftanın Üyesi Seç</option>';
-            for (let u in users) {
-                const opt = document.createElement('option');
-                opt.value = u;
-                opt.textContent = u;
-                weekUserSelect.appendChild(opt);
-            }
-            const current = DB.get('weekUser', null);
-            if (current) weekUserSelect.value = current;
-        }
-
-        function setWeekUser(username) {
-            DB.set('weekUser', username);
-            populateWeekUserSelect();
-            renderAll();
-            checkBadges();
-        }
-
-        // ------------------------------------------------------------------
-        // AI (Niko) - Google AI Studio
-        // ------------------------------------------------------------------
-        async function askAI(prompt) {
-            try {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${aiKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: prompt }] }]
-                    })
-                });
-                const data = await response.json();
-                return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Üzgünüm, bir hata oluştu.';
-            } catch {
-                return 'Bağlantı hatası. Lütfen tekrar deneyin.';
-            }
-        }
-
-        aiToggle.addEventListener('click', () => {
-            aiBox.style.display = aiBox.style.display === 'none' ? 'block' : 'none';
-        });
-
-        aiInput.addEventListener('keypress', async (e) => {
-            if (e.key === 'Enter') {
-                const msg = aiInput.value.trim();
-                if (!msg) return;
-                aiInput.value = '';
-                addAIMessage(msg, 'user');
-                const reply = await askAI(msg);
-                addAIMessage(reply, 'ai');
-            }
-        });
-
-        function addAIMessage(text, type) {
-            const div = document.createElement('div');
-            div.className = `ai-msg ${type}`;
-            div.textContent = text;
-            aiMessages.appendChild(div);
-            aiMessages.scrollTop = aiMessages.scrollHeight;
-        }
-
-        // Voice
-        if ('webkitSpeechRecognition' in window) {
-            const recognition = new webkitSpeechRecognition();
-            recognition.lang = 'tr-TR';
-            aiVoiceBtn.addEventListener('click', () => {
-                recognition.start();
-            });
-            recognition.onresult = async (event) => {
-                const transcript = event.results[0][0].transcript;
-                aiInput.value = transcript;
-                addAIMessage(transcript, 'user');
-                const reply = await askAI(transcript);
-                addAIMessage(reply, 'ai');
-            };
-        } else {
-            aiVoiceBtn.style.display = 'none';
-        }
-
-        // ------------------------------------------------------------------
-        // RENDER ALL
-        // ------------------------------------------------------------------
-        function renderAll() {
-            renderPosts();
-            renderPoll();
-            const ticker = DB.get('ticker', '✨ Hoş geldiniz trefanya\'ya! Neon pembe haber şeridi ✨');
-            tickerSpan.textContent = ticker;
-            updateBadges();
-            populateWeekUserSelect();
-        }
-
-        // ------------------------------------------------------------------
-        // BACKGROUND ANIMATION (Neon yeşil + mavi)
-        // ------------------------------------------------------------------
-        function initBackground() {
-            const canvas = document.getElementById('bg-canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-
-            const particles = [];
-            const count = 60;
-            for (let i = 0; i < count; i++) {
-                particles.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    r: Math.random() * 2 + 1,
-                    dx: (Math.random() - 0.5) * 0.5,
-                    dy: (Math.random() - 0.5) * 0.5,
-                    color: Math.random() > 0.5 ? '#0f0' : '#00d4ff'
-                });
-            }
-
-            function draw() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                particles.forEach(p => {
-                    p.x += p.dx;
-                    p.y += p.dy;
-                    if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
-                    if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                    ctx.fillStyle = p.color;
-                    ctx.shadowColor = p.color;
-                    ctx.shadowBlur = 20;
-                    ctx.fill();
-                });
-                // çizgiler
-                for (let i = 0; i < particles.length; i++) {
-                    for (let j = i+1; j < particles.length; j++) {
-                        const dx = particles[i].x - particles[j].x;
-                        const dy = particles[i].y - particles[j].y;
-                        const dist = Math.sqrt(dx*dx + dy*dy);
-                        if (dist < 120) {
-                            ctx.beginPath();
-                            ctx.moveTo(particles[i].x, particles[i].y);
-                            ctx.lineTo(particles[j].x, particles[j].y);
-                            ctx.strokeStyle = 'rgba(0,255,0,0.1)';
-                            ctx.lineWidth = 0.5;
-                            ctx.stroke();
-                        }
-                    }
-                }
-                requestAnimationFrame(draw);
-            }
-            draw();
-
-            window.addEventListener('resize', () => {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-            });
-        }
-
-        // ------------------------------------------------------------------
-        // EVENT LISTENERS (Admin)
-        // ------------------------------------------------------------------
-        addPostBtn.addEventListener('click', () => {
-            const title = postTitle.value.trim();
-            const content = postContent.value.trim();
-            let fileData = null;
-            if (postFile.files.length) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    fileData = e.target.result;
-                    addPost(title, content, fileData);
-                    postTitle.value = '';
-                    postContent.value = '';
-                    postFile.value = '';
-                };
-                reader.readAsDataURL(postFile.files[0]);
-            } else {
-                addPost(title, content, null);
-                postTitle.value = '';
-                postContent.value = '';
-            }
-        });
-
-        updateTickerBtn.addEventListener('click', () => {
-            const text = tickerInput.value.trim();
-            if (text) {
-                updateTicker(text);
-                tickerInput.value = '';
-            }
-        });
-
-        setWeekUserBtn.addEventListener('click', () => {
-            const user = weekUserSelect.value;
-            if (user) setWeekUser(user);
-        });
-
-        createPollBtn.addEventListener('click', () => {
-            const question = pollQuestion.value.trim();
-            const opts = pollOptions.value.split(',').map(s => s.trim()).filter(s => s);
-            if (question && opts.length >= 2) {
-                createPoll(question, opts);
-                pollQuestion.value = '';
-                pollOptions.value = '';
-            } else {
-                alert('Soru ve en az 2 seçenek girin.');
-            }
-        });
-
-        // ------------------------------------------------------------------
-        // INIT
-        // ------------------------------------------------------------------
-        initBackground();
-        renderAll();
-
-        // Check if already logged in (emir auto-login for demo)
-        // Actually we keep login screen.
-        // If you want auto-login as emir for testing, uncomment:
-        // login('emir', 'qazwsxedc');
-
-        console.log('🚀 trefanya hazır!');
-    </script>
+// ══ CANVAS VIDEO ANIMATOR ══
+function animVid(canvas){
+  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  let t=0;
+  const pts=Array.from({length:38},()=>({
+    x:Math.random()*w,y:Math.random()*h,
+    vx:(Math.random()-.5)*1.8,vy:(Math.random()-.5)*1.8,
+    r:2+Math.random()*4,hue:Math.random()*360
+  }));
+  function frame(){
+    ctx.fillStyle='rgba(5,8,15,.16)';ctx.fillRect(0,0,w,h);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.hue+=.6;
+      if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
+      const rg=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*2.5);
+      rg.addColorStop(0,`hsla(${p.hue},100%,65%,.95)`);rg.addColorStop(1,'transparent');
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r*2.5,0,Math.PI*2);ctx.fillStyle=rg;ctx.fill();
+    });
+    ctx.strokeStyle='rgba(0,255,170,.12)';ctx.lineWidth=1.5;ctx.beginPath();
+    for(let x=0;x<=w;x+=2){
+      const y=h/2+Math.sin(x*.04+t)*h*.14+Math.sin(x*.025-t*.8)*h*.07;
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    t+=.045;requestAnimationFrame(frame);
+  }
+  frame();
+}
+</script>
 </body>
 </html>
