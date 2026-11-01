@@ -1,512 +1,301 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Niko AI</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jarvis</title>
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#05080f;--s:#0b1220;--card:#0e1825;--b:#172030;
-  --g:#00ffaa;--b2:#38c8ff;--r:#ff5757;--y:#ffc947;
-  --t:#ddeeff;--m:#3d6080;
-  --fd:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+:root{--bg:#050a14;--p:#0c1626;--l:#1a2b45;--a:#2ee6ff;--a2:#7b61ff;--t:#e6f1ff;--m:#6f8aa8;--r:#ff5d6c}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--t);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--l);background:var(--p)}
+.orb{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--a) 40%,var(--a2));box-shadow:0 0 14px var(--a);animation:br 3s ease-in-out infinite}
+.orb.on{animation:br .8s ease-in-out infinite}
+@keyframes br{50%{transform:scale(.8);opacity:.7}}
+header h1{font-size:17px;letter-spacing:3px;flex:1}
+.ib{width:36px;height:36px;border-radius:10px;background:var(--l);font-size:16px}
+.ib.act{background:var(--a);color:#001018}
+#main{flex:1;min-height:0;display:flex;flex-direction:column}
+#modes{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;border-bottom:1px solid var(--l);flex-shrink:0}
+.md{white-space:nowrap;padding:6px 12px;border-radius:999px;background:var(--p);border:1px solid var(--l);font-size:13px;color:var(--m)}
+.md.act{border-color:var(--a);color:var(--a)}
+#chatcol{flex:1;min-height:0;display:flex;flex-direction:column}
+#msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:min(720px,88%);padding:10px 14px;border-radius:14px;word-wrap:break-word;animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.m.u{align-self:flex-end;background:#12335a;border-bottom-right-radius:3px}
+.m.j{align-self:flex-start;background:var(--p);border:1px solid var(--l);border-bottom-left-radius:3px}
+.m pre{background:#02060d;border:1px solid var(--l);padding:10px;border-radius:8px;overflow-x:auto;margin:6px 0;font-size:13px}
+.m img{max-width:100%;border-radius:10px;margin-top:6px;display:block}
+.m .acts{margin-top:6px;display:flex;gap:6px}
+.m .acts button{font-size:12px;color:var(--m);padding:2px 8px;border:1px solid var(--l);border-radius:6px}
+#bar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--l);background:var(--p);align-items:center}
+#in{flex:1;min-width:0;background:var(--bg);border:1px solid var(--l);color:var(--t);border-radius:22px;padding:10px 16px;font:inherit;outline:none}
+#in:focus{border-color:var(--a)}
+.rb{width:44px;height:44px;border-radius:50%;background:var(--l);font-size:18px;flex-shrink:0}
+#mic{background:linear-gradient(135deg,var(--a),var(--a2));color:#001018}
+#mic.on{background:var(--r);color:#fff;animation:br 1s infinite}
+#send{background:var(--a);color:#001018}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--l);padding:8px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:50;max-width:90%;text-align:center}
+#toast.s{opacity:1}
+/* setup */
+#setup{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;display:none;padding:max(20px,env(safe-area-inset-top)) 20px 30px}
+#setup.on{display:block}
+.card{max-width:520px;margin:0 auto}
+.card h2{font-size:26px;letter-spacing:4px;margin:10px 0 4px;color:var(--a)}
+.card p.s{color:var(--m);margin-bottom:18px}
+.card ol{margin:0 0 18px 20px;display:grid;gap:8px}
+.card a{color:var(--a)}
+.card input{width:100%;background:var(--p);border:1px solid var(--l);color:var(--t);border-radius:10px;padding:12px;font:inherit;margin-bottom:10px;outline:none}
+.card input:focus{border-color:var(--a)}
+.card .go{width:100%;padding:13px;border-radius:10px;background:var(--a);color:#001018;font-weight:700}
+.card small{display:block;color:var(--m);margin-top:12px}
+#err{color:var(--r);min-height:20px;margin-bottom:6px;font-size:13px}
+/* yatay mod */
+@media (orientation:landscape) and (min-width:640px){
+ #main{flex-direction:row}
+ #modes{flex-direction:column;overflow-y:auto;overflow-x:hidden;border-bottom:0;border-right:1px solid var(--l);width:150px}
+ .md{border-radius:10px;text-align:left}
+ .m{max-width:75%}
 }
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--t);font-family:var(--fb);overflow-x:hidden;cursor:none}
-#cur{width:10px;height:10px;background:var(--g);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;mix-blend-mode:screen;transition:transform .12s,background .2s}
-#cur-r{width:32px;height:32px;border:1px solid rgba(0,255,170,.35);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transition:left .08s,top .08s}
-body::after{content:'';position:fixed;inset:0;background:linear-gradient(rgba(0,255,170,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,170,.018) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
-
-/* NAV */
-nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:16px 44px;background:rgba(5,8,15,.8);backdrop-filter:blur(22px);border-bottom:1px solid rgba(255,255,255,.03)}
-.logo{font-family:var(--fd);font-weight:800;font-size:20px;color:var(--g);display:flex;align-items:center;gap:9px;cursor:pointer;letter-spacing:-1px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--g);animation:blink 2s infinite;flex-shrink:0}
-.nav-links{display:flex;gap:32px}
-.nav-links a{color:var(--m);text-decoration:none;font-size:13px;transition:color .2s;cursor:pointer}
-.nav-links a:hover{color:var(--t)}
-.nav-btn{background:var(--g);color:#05080f;font-family:var(--fd);font-weight:700;font-size:13px;padding:9px 22px;border:none;cursor:pointer;transition:transform .2s,box-shadow .2s}
-.nav-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,255,170,.28)}
-
-/* PAGES */
-.page{display:none;position:relative;z-index:2}
-.page.on{display:block}
-#page-chat.on{display:flex}
-
-/* HERO */
-.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:110px 24px 80px;position:relative;overflow:hidden}
-.orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
-.o1{width:420px;height:420px;background:rgba(0,255,170,.07);top:5%;left:-12%;animation:fl 9s ease-in-out infinite alternate}
-.o2{width:360px;height:360px;background:rgba(56,200,255,.06);top:25%;right:-12%;animation:fl 9s 3s ease-in-out infinite alternate}
-.o3{width:260px;height:260px;background:rgba(255,87,87,.04);bottom:8%;left:28%;animation:fl 9s 6s ease-in-out infinite alternate}
-.eyebrow{display:inline-flex;align-items:center;gap:7px;background:rgba(0,255,170,.07);border:1px solid rgba(0,255,170,.18);padding:5px 15px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--g);margin-bottom:28px;animation:fup .7s both}
-.hero h1{font-family:var(--fd);font-weight:800;font-size:clamp(52px,9vw,110px);line-height:.9;letter-spacing:-3px;margin-bottom:28px;animation:fup .7s .1s both}
-.t1{display:block;color:var(--t)}
-.t2{display:block;background:linear-gradient(120deg,var(--g),var(--b2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.hero p{max-width:460px;font-size:16px;color:var(--m);line-height:1.65;margin-bottom:44px;animation:fup .7s .2s both}
-.hbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:fup .7s .3s both}
-.bp{background:var(--g);color:#05080f;font-family:var(--fd);font-weight:700;font-size:14px;padding:13px 30px;border:none;cursor:pointer;transition:transform .2s,box-shadow .2s}
-.bp:hover{transform:translateY(-3px);box-shadow:0 14px 38px rgba(0,255,170,.32)}
-.bs{background:transparent;color:var(--t);font-family:var(--fd);font-weight:600;font-size:14px;padding:13px 30px;border:1px solid var(--b);cursor:pointer;transition:border-color .2s,color .2s}
-.bs:hover{border-color:var(--g);color:var(--g)}
-.scroll-ind{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;animation:fup 1s .6s both}
-.scroll-ind span{font-size:10px;letter-spacing:3px;color:var(--m);text-transform:uppercase}
-.sline{width:1px;height:36px;background:linear-gradient(var(--g),transparent);animation:sp 2s infinite}
-
-/* STATS */
-.stats{display:flex;justify-content:center;gap:56px;flex-wrap:wrap;padding:36px 24px;border-top:1px solid var(--b);border-bottom:1px solid var(--b);position:relative;z-index:2}
-.stat{text-align:center}
-.sn{font-family:var(--fd);font-size:34px;font-weight:800;color:var(--g);letter-spacing:-1px;display:block}
-.sl{font-size:11px;color:var(--m);letter-spacing:1px;margin-top:3px}
-
-/* SECTIONS */
-.sec{padding:90px 24px;position:relative;z-index:2}
-.inn{max-width:1080px;margin:0 auto}
-.tag{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--g);margin-bottom:14px;display:block}
-.stitle{font-family:var(--fd);font-size:clamp(30px,4.5vw,52px);font-weight:800;letter-spacing:-2px;line-height:1.05;margin-bottom:16px}
-.ssub{font-size:14px;color:var(--m);line-height:1.7;max-width:440px;margin-bottom:52px}
-.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px}
-.fc{background:var(--card);padding:30px 26px;border:1px solid var(--b);transition:border-color .25s,transform .25s;position:relative;overflow:hidden}
-.fc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,255,170,.04),transparent);opacity:0;transition:opacity .3s}
-.fc:hover{border-color:rgba(0,255,170,.25);transform:translateY(-4px)}
-.fc:hover::before{opacity:1}
-.fi{font-size:26px;margin-bottom:14px;display:block}
-.ft{font-family:var(--fd);font-size:14px;font-weight:700;margin-bottom:7px}
-.fd2{font-size:12px;color:var(--m);line-height:1.65}
-.pg{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media(max-width:600px){.pg{grid-template-columns:1fr}}
-.pc{background:var(--card);border:1px solid var(--b);padding:36px 32px;transition:border-color .25s,transform .25s}
-.pc:hover{border-color:var(--b2);transform:translateY(-4px)}
-.pi{font-size:36px;margin-bottom:16px;display:block}
-.pn{font-family:var(--fd);font-size:20px;font-weight:800;margin-bottom:8px}
-.pd{font-size:13px;color:var(--m);line-height:1.65;margin-bottom:18px}
-.pbadge{display:inline-block;padding:4px 12px;background:rgba(56,200,255,.09);border:1px solid rgba(56,200,255,.25);color:var(--b2);font-size:10px;letter-spacing:2px;text-transform:uppercase}
-.cta{text-align:center;padding:110px 24px;background:radial-gradient(ellipse at center,rgba(0,255,170,.055) 0%,transparent 65%);position:relative;z-index:2}
-.cta .stitle{margin-bottom:14px}
-.cta p{color:var(--m);font-size:15px;margin-bottom:38px}
-footer{border-top:1px solid var(--b);padding:36px 44px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;position:relative;z-index:2}
-.fl{font-family:var(--fd);font-weight:800;font-size:17px;color:var(--g)}
-.fc2{font-size:11px;color:var(--m)}
-.flinks{display:flex;gap:22px}
-.flinks a{font-size:11px;color:var(--m);text-decoration:none;cursor:pointer;transition:color .2s}
-.flinks a:hover{color:var(--g)}
-.rv{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
-.rv.vis{opacity:1;transform:none}
-
-/* ═══ FULLSCREEN CHAT ═══ */
-#page-chat{position:fixed;inset:0;z-index:300;background:var(--bg);flex-direction:column}
-.chat-nav{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:rgba(5,8,15,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--b);flex-shrink:0}
-.chat-logo{font-family:var(--fd);font-weight:800;font-size:18px;color:var(--g);display:flex;align-items:center;gap:8px}
-.online-dot{width:8px;height:8px;border-radius:50%;background:#00ff88;box-shadow:0 0 8px #00ff88;animation:blink 2s infinite}
-.chat-status{font-size:11px;color:var(--m);letter-spacing:1px}
-.close-btn{background:rgba(255,87,87,.1);border:1px solid rgba(255,87,87,.25);color:var(--r);font-size:13px;padding:7px 16px;cursor:pointer;font-family:var(--fd);transition:background .2s}
-.close-btn:hover{background:rgba(255,87,87,.2)}
-
-/* MODE TABS */
-.mode-bar{padding:10px 20px;background:rgba(5,8,15,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--b);flex-shrink:0;display:flex;gap:6px;flex-wrap:wrap}
-.mpill{background:transparent;border:1px solid var(--b);color:var(--m);font-size:11px;padding:5px 13px;cursor:pointer;font-family:var(--fd);transition:all .2s;letter-spacing:.5px}
-.mpill.act{background:rgba(0,255,170,.1);border-color:var(--g);color:var(--g)}
-
-/* MESSAGES */
-.chat-body{flex:1;overflow-y:auto;padding:24px 20px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
-.chat-body::-webkit-scrollbar{width:3px}
-.chat-body::-webkit-scrollbar-thumb{background:var(--b);border-radius:2px}
-.msg{display:flex;gap:10px;align-items:flex-end;animation:msgIn .3s ease both}
-.msg.user{flex-direction:row-reverse;align-self:flex-end;max-width:75%}
-.msg.niko{align-self:flex-start;max-width:78%}
-.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;font-family:var(--fd);font-weight:800}
-.av.n{background:linear-gradient(135deg,var(--g),var(--b2));color:#05080f}
-.av.u{background:var(--b);color:var(--m);font-size:16px}
-.bubble{padding:11px 16px;font-size:14px;line-height:1.6;position:relative}
-.niko .bubble{background:var(--card);border:1px solid var(--b);border-bottom-left-radius:0}
-.user .bubble{background:rgba(0,255,170,.08);border:1px solid rgba(0,255,170,.18);color:var(--g);border-bottom-right-radius:0}
-.bubble time{display:block;font-size:10px;color:var(--m);margin-top:5px;letter-spacing:.5px}
-.chat-canvas{width:100%;max-width:300px;border:1px solid var(--b);margin-top:10px;display:block;border-radius:2px}
-.vid-wrap{position:relative;display:inline-block;margin-top:10px}
-.vid-wrap canvas{display:block;border:1px solid var(--b)}
-.play-ico{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;background:rgba(0,0,0,.3);pointer-events:none}
-
-/* TYPING */
-.typing-bubble{display:flex;gap:5px;align-items:center;padding:12px 16px}
-.td{width:7px;height:7px;border-radius:50%;background:var(--m);animation:tb 1.2s infinite}
-.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
-
-/* CHIPS */
-.chips{display:flex;gap:8px;flex-wrap:wrap;padding:8px 20px;flex-shrink:0}
-.chip{background:var(--card);border:1px solid var(--b);color:var(--t);font-size:12px;padding:6px 13px;cursor:pointer;font-family:var(--fb);transition:border-color .2s,color .2s;white-space:nowrap}
-.chip:hover{border-color:var(--g);color:var(--g)}
-
-/* INPUT */
-.chat-footer{padding:12px 20px 16px;background:rgba(5,8,15,.85);backdrop-filter:blur(16px);border-top:1px solid var(--b);flex-shrink:0}
-.irow{display:flex;border:1px solid var(--b);background:var(--card);transition:border-color .25s}
-.irow:focus-within{border-color:rgba(0,255,170,.3)}
-#msg-in{flex:1;background:transparent;border:none;outline:none;padding:13px 18px;font-size:14px;color:var(--t);font-family:var(--fb)}
-#msg-in::placeholder{color:var(--m)}
-.sbtn{background:var(--g);border:none;padding:13px 20px;cursor:pointer;font-size:16px;color:#05080f;transition:background .2s}
-.sbtn:hover{background:#00e898}
-.sbtn:disabled{background:var(--b);cursor:not-allowed}
-.ihint{font-size:10px;color:var(--m);margin-top:6px;letter-spacing:.5px;text-align:center}
-
-@keyframes fup{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
-@keyframes fl{from{transform:translateY(0)}to{transform:translateY(-36px)}}
-@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
-@keyframes sp{0%,100%{opacity:.3}50%{opacity:1}}
-@keyframes msgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (orientation:landscape) and (max-height:480px){header{padding:4px 12px}#bar{padding:6px 12px}.rb{width:38px;height:38px}}
 </style>
 </head>
 <body>
-<div id="cur"></div><div id="cur-r"></div>
 
-<!-- NAV -->
-<nav>
-  <div class="logo" onclick="showPage('home')"><div class="dot"></div>Niko</div>
-  <div class="nav-links">
-    <a onclick="goSection('ozellikler')">Özellikler</a>
-    <a onclick="goSection('platform')">Platform</a>
-    <a onclick="goSection('cta')">İndir</a>
-  </div>
-  <button class="nav-btn" onclick="showPage('chat')">💬 Niko ile Konuş</button>
-</nav>
-
-<!-- ══ HOME ══ -->
-<div id="page-home" class="page on">
-  <div class="hero">
-    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
-    <div class="eyebrow"><div class="dot"></div>Türkçe Yapay Zeka Asistan</div>
-    <h1><span class="t1">Merhaba,</span><span class="t2">ben Niko.</span></h1>
-    <p>Ders notundan kod yazmaya, matematikten görsel oluşturmaya — her şeyde yanındayım.</p>
-    <div class="hbtns">
-      <button class="bp" onclick="showPage('chat')">💬 Şimdi Konuş</button>
-      <button class="bs" onclick="goSection('ozellikler')">Özellikleri Gör ↓</button>
-    </div>
-    <div class="scroll-ind"><span>Kaydır</span><div class="sline"></div></div>
-  </div>
-
-  <div class="stats rv">
-    <div class="stat"><span class="sn" data-t="15">0</span><span class="sl">Temel Özellik</span></div>
-    <div class="stat"><span class="sn" data-t="2">0</span><span class="sl">Platform</span></div>
-    <div class="stat"><span class="sn" data-t="7">0</span><span class="sl">Dil Desteği</span></div>
-    <div class="stat"><span class="sn" data-t="24">0</span><span class="sl">Saat Erişim</span></div>
-  </div>
-
-  <section class="sec" id="ozellikler">
-    <div class="inn">
-      <span class="tag rv">— Yetenekler</span>
-      <h2 class="stitle rv">Niko neler yapabilir?</h2>
-      <p class="ssub rv">Tek asistan, sonsuz yetenek.</p>
-      <div class="fg">
-        <div class="fc rv"><span class="fi">📝</span><div class="ft">Ders Notu Çıkarma</div><div class="fd2">PDF, ses ve görsellerden otomatik not oluşturur.</div></div>
-        <div class="fc rv"><span class="fi">💻</span><div class="ft">Kod Yazma & Debug</div><div class="fd2">Her dilde kod yazar, hataları anında bulur.</div></div>
-        <div class="fc rv"><span class="fi">🧮</span><div class="ft">Matematik Çözücü</div><div class="fd2">Karmaşık denklemleri adım adım çözer.</div></div>
-        <div class="fc rv"><span class="fi">✍️</span><div class="ft">İnsan Gibi Yazı</div><div class="fd2">Gerçek bir insan gibi doğal metinler üretir.</div></div>
-        <div class="fc rv"><span class="fi">🎙️</span><div class="ft">Sesli & Görüntülü</div><div class="fd2">Sesle konuş, video analiz et.</div></div>
-        <div class="fc rv"><span class="fi">🖼️</span><div class="ft">Görsel Üretimi</div><div class="fd2">Metinden fotoğraf oluşturur — soyut, gerçekçi, sanatsal.</div></div>
-        <div class="fc rv"><span class="fi">🎬</span><div class="ft">Video & Animasyon</div><div class="fd2">Metinden canlı animasyon ve video sahnesi üretir.</div></div>
-        <div class="fc rv"><span class="fi">🎓</span><div class="ft">Ders Koçluğu</div><div class="fd2">Her derste kişisel öğretmen gibi rehberlik eder.</div></div>
-        <div class="fc rv"><span class="fi">🔗</span><div class="ft">Google Entegrasyonu</div><div class="fd2">Drive, Gmail, Docs ve Takvim'e erişir.</div></div>
-        <div class="fc rv"><span class="fi">📄</span><div class="ft">Dosya Oluşturma</div><div class="fd2">PDF, PPTX, DOCX formatında dışa aktarır.</div></div>
-        <div class="fc rv"><span class="fi">🗺️</span><div class="ft">Navigasyon</div><div class="fd2">Harita, yol tarifi ve yer önerileri sunar.</div></div>
-        <div class="fc rv"><span class="fi">🎮</span><div class="ft">Bota Karşı Oyun</div><div class="fd2">Satranç, trivia ve kelime oyunları.</div></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="platform">
-    <div class="inn">
-      <span class="tag rv">— Platform</span>
-      <h2 class="stitle rv">Her yerde seninle.</h2>
-      <p class="ssub rv">Android veya Windows — fark etmez.</p>
-      <div class="pg">
-        <div class="pc rv"><span class="pi">📱</span><div class="pn">Android</div><p class="pd">APK olarak yükle. Sesli asistan ve kamera entegrasyonu ile tam güç.</p><span class="pbadge">APK İndir</span></div>
-        <div class="pc rv"><span class="pi">🖥️</span><div class="pn">Windows</div><p class="pd">Masaüstü uygulaması. Dosya sistemi ve sistem tepsisi desteği.</p><span class="pbadge">EXE İndir</span></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="cta rv" id="cta">
-    <h2 class="stitle">Hazır mısın?</h2>
-    <p>Niko ile yapay zekanın gücünü bugün keşfet.</p>
-    <button class="bp" onclick="showPage('chat')">💬 Niko ile Konuş →</button>
-  </div>
-
-  <footer>
-    <div class="fl">Niko</div>
-    <div class="fc2">© 2025 Niko AI · Tüm hakları saklıdır.</div>
-    <div class="flinks"><a>Gizlilik</a><a>Şartlar</a><a>İletişim</a></div>
-  </footer>
+<div id="setup">
+ <div class="card">
+  <div class="orb" style="width:48px;height:48px"></div>
+  <h2>JARVIS</h2>
+  <p class="s">Sesli ve yazılı yapay zeka asistanın. Başlamak için ücretsiz bir Gemini API anahtarı gerekiyor.</p>
+  <ol>
+   <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> adresini aç.</li>
+   <li>Google hesabınla giriş yap.</li>
+   <li><b>API anahtarı oluştur</b> (Create API key) butonuna bas.</li>
+   <li>Çıkan anahtarı kopyala ve aşağıya yapıştır.</li>
+  </ol>
+  <input id="keyin" type="password" placeholder="API anahtarını yapıştır" autocomplete="off">
+  <div id="err"></div>
+  <button class="go" id="keygo">Başla</button>
+  <small>🔒 Anahtar sadece bu cihazın tarayıcısında saklanır. İstekler doğrudan Google'a gider. Anahtarı kimseyle paylaşma.</small>
+ </div>
 </div>
 
-<!-- ══ FULLSCREEN CHAT ══ -->
-<div id="page-chat" class="page">
-  <div class="chat-nav">
-    <div class="chat-logo"><div class="online-dot"></div>Niko<span class="chat-status">· çevrimiçi</span></div>
-    <button class="close-btn" onclick="showPage('home')">✕ Ana Sayfa</button>
+<div id="app">
+ <header>
+  <div class="orb" id="orb"></div>
+  <h1>JARVIS</h1>
+  <button class="ib act" id="spk" title="Sesli yanıt">🔊</button>
+  <button class="ib" id="web" title="Web araması (izinle)">🌐</button>
+  <button class="ib" id="dl" title="Sohbeti indir">⬇</button>
+  <button class="ib" id="rst" title="Yeni sohbet / anahtarı değiştir">⚙</button>
+ </header>
+ <div id="main">
+  <div id="modes"></div>
+  <div id="chatcol">
+   <div id="msgs"></div>
+   <div id="bar">
+    <button class="rb" id="cam" title="Fotoğraf / kamera">📷</button>
+    <input id="in" placeholder="Yaz veya mikrofona bas..." autocomplete="off">
+    <button class="rb" id="mic" title="Sesli konuş">🎤</button>
+    <button class="rb" id="send" title="Gönder">➤</button>
+   </div>
   </div>
-
-  <div class="mode-bar" id="mode-bar">
-    <button class="mpill act" onclick="setMode('sohbet',this)">💬 Sohbet</button>
-    <button class="mpill" onclick="setMode('kod',this)">💻 Kod</button>
-    <button class="mpill" onclick="setMode('matematik',this)">🧮 Matematik</button>
-    <button class="mpill" onclick="setMode('gorsel',this)">🖼️ Görsel Üret</button>
-    <button class="mpill" onclick="setMode('video',this)">🎬 Video Üret</button>
-    <button class="mpill" onclick="setMode('not',this)">📝 Not Çıkar</button>
-    <button class="mpill" onclick="setMode('yazi',this)">✍️ Yazı Yaz</button>
-    <button class="mpill" onclick="setMode('teshis',this)">🩺 Teşhis</button>
-  </div>
-
-  <div class="chat-body" id="chat-body"></div>
-  <div class="chips" id="chips"></div>
-
-  <div class="chat-footer">
-    <div class="irow">
-      <input id="msg-in" placeholder="Niko'ya bir şey sor..." onkeydown="if(event.key==='Enter')send()">
-      <button class="sbtn" id="sbtn" onclick="send()">➤</button>
-    </div>
-    <div class="ihint" id="hint">Enter ile gönder · Niko hemen yanıt verir</div>
-  </div>
+ </div>
 </div>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<div id="toast"></div>
 
 <script>
-// CURSOR
-const cur=document.getElementById('cur'),ring=document.getElementById('cur-r');
-let mx=0,my=0,rx=0,ry=0;
-document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx-5+'px';cur.style.top=my-5+'px'});
-(function a(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx-16+'px';ring.style.top=ry-16+'px';requestAnimationFrame(a)})();
-document.querySelectorAll('button,a,input').forEach(el=>{
-  el.addEventListener('mouseenter',()=>{cur.style.transform='scale(2.2)';cur.style.background='var(--b2)'});
-  el.addEventListener('mouseleave',()=>{cur.style.transform='scale(1)';cur.style.background='var(--g)'});
-});
+const $=s=>document.querySelector(s);
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const BASE='Sen Jarvis adında bir Türkçe sesli yapay zeka asistansın. Kısa ve öz konuş: en fazla 2-3 cümle. Samimi ve doğal ol, robot gibi konuşma. Uzun listelerden kaçın. Sadece kod, not ve istenen uzun metinlerde uzun yaz.';
+const MODES={
+ genel:{n:'💬 Sohbet',s:BASE},
+ not:{n:'📝 Ders Notu',s:BASE+' Verilen konu, metin veya fotoğraftan başlıklı, madde madde, sınava hazırlık için özlü ders notu çıkar.'},
+ kod:{n:'💻 Kod',s:BASE+' Kod isteklerinde önce tek cümlelik açıklama yaz, sonra çalışan kodu markdown kod bloğunda ver.'},
+ mat:{n:'🧮 Matematik',s:BASE+' Matematik sorularını adım adım, kısa açıklamalarla çöz ve son cevabı belirgin yaz.'},
+ saglik:{n:'🩺 Sağlık',s:BASE+' Semptomlar için olası nedenleri ve ne zaman doktora gidilmesi gerektiğini kısaca söyle. Kesin teşhis koyma. Ciddi belirtilerde acil servise yönlendir. Her yanıtın sonunda bir doktora danışmayı hatırlat.'},
+ yazi:{n:'✍️ Yazı',s:BASE+' İstenen metni gerçek bir insan yazmış gibi doğal, akıcı ve kişisel bir üslupla yaz. Yapay zeka klişelerinden ve gereksiz süslemelerden kaçın. Bu modda metin istenen uzunlukta olabilir.'},
+ koc:{n:'🎓 Ders Koçu',s:BASE+' Sen bir ders koçusun. Konuyu kısa anlat, sonra öğrenciye tek bir soru sor. Cevabını değerlendir, zorluğu ayarla, cesaretlendir.'},
+ oyun:{n:'🎮 Oyun',s:BASE+' Kullanıcıyla oyun oyna (kelime tahmini, 20 soru, XOX, bilgi yarışması). Oyun seçilmediyse üç oyun öner. Her turda kısa ol ve skoru takip et.'},
+ gorsel:{n:'🖼️ Görsel',s:''},
+ harita:{n:'🗺️ Navigasyon',s:''},
+ mesaj:{n:'📲 Mesaj',s:''}
+};
+const HINT={harita:'Gitmek istediğin yeri yaz',mesaj:'Örnek: 05551234567 Geliyorum',gorsel:'Ne çizeyim?',genel:'Yaz veya mikrofona bas...'};
+let key=LS.get('jv_key')||'',mode='genel',hist=[],speakOn=true,listen=false,rec=null,busy=false,web=false,img=null,log=[];
 
-// PAGE
-function showPage(id){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
-  document.getElementById('page-'+id).classList.add('on');
-  if(id==='chat'&&!chatInited){initChat();chatInited=true}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('s');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('s'),2600)}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function fmt(t){
+ return esc(t).replace(/```(?:\w+)?\n?([\s\S]*?)```/g,(_,c)=>'<pre><code>'+c+'</code></pre>')
+  .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')
+  .replace(/^#+\s*(.+)$/gm,'<b>$1</b>').replace(/\n/g,'<br>').replace(/<pre><code>([\s\S]*?)<\/code><\/pre>/g,(m)=>m.replace(/<br>/g,'\n'));
 }
-function goSection(id){
-  showPage('home');
-  setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),50);
+function add(who,text,imgSrc){
+ const d=document.createElement('div');d.className='m '+(who==='u'?'u':'j');
+ d.innerHTML=fmt(text||'');
+ if(imgSrc){const i=document.createElement('img');i.src=imgSrc;d.appendChild(i)}
+ if(who==='j'&&text){
+  const a=document.createElement('div');a.className='acts';
+  const c=document.createElement('button');c.textContent='Kopyala';
+  c.onclick=()=>{try{navigator.clipboard.writeText(text);toast('Kopyalandı')}catch(e){toast('Kopyalanamadı')}};
+  const s=document.createElement('button');s.textContent='🔊 Oku';s.onclick=()=>speak(text);
+  a.append(c,s);d.appendChild(a);
+ }
+ $('#msgs').appendChild(d);$('#msgs').scrollTop=1e9;
+ log.push((who==='u'?'Ben: ':'Jarvis: ')+(text||'[görsel]'));
+ return d;
 }
 
-// REVEAL
-const obs=new IntersectionObserver(es=>es.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('vis'),i*55)}),{threshold:.1});
-document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
-
-// COUNTERS
-new IntersectionObserver(es=>es.forEach(e=>{
-  if(!e.isIntersecting)return;
-  const el=e.target,t=+el.dataset.t;let c=0;
-  const tm=setInterval(()=>{c=Math.min(c+t/40,t);el.textContent=Math.floor(c)+(t===24?'/7':'+');if(c>=t)clearInterval(tm)},28);
-}),{threshold:.5}).observe(document.querySelector('.stats'));
-
-// ═══ CHAT ENGINE ═══
-let mode='sohbet',chatInited=false;
-const chips_data={
-  sohbet:['Kendini tanıt 👋','Ne yapabilirsin?','Bir şaka anlat 😄','Bugün hava nasıl?'],
-  kod:['Python kodu yaz','JavaScript örneği ver','Hata ayıkla','Algoritma açıkla'],
-  matematik:['3x²+5x-2=0 çöz','İntegral hesapla','Olasılık sorusu','Geometri problemi'],
-  gorsel:['Gece şehri çiz 🌃','Soyut sanat üret 🎨','Uzay manzarası 🚀','Ormanda gün batımı 🌅'],
-  video:['Parçacık animasyonu ✨','Dalga efekti 🌊','Logo animasyonu 🎯','Neon ışık şovu 💡'],
-  not:['Fizik dersi özetle','Tarih notları çıkar','Biyoloji konusu','Kimya formülleri'],
-  yazi:['Makale yaz','E-posta taslağı','Kısa hikaye','CV özeti'],
-  teshis:['Baş ağrısı nedenleri','Yorgunluk sebepleri','Grip belirtileri','Uyku sorunları'],
+/* SES */
+function speak(t){
+ if(!window.speechSynthesis)return Promise.resolve();
+ speechSynthesis.cancel();
+ const c=t.replace(/```[\s\S]*?```/g,' kod bloğu ekranda. ').replace(/[*#`_]/g,'');
+ const u=new SpeechSynthesisUtterance(c);u.lang='tr-TR';u.rate=1.05;
+ $('#orb').classList.add('on');
+ return new Promise(r=>{const f=()=>{$('#orb').classList.remove('on');r()};u.onend=f;u.onerror=f;speechSynthesis.speak(u)});
+}
+function startRec(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast('Ses tanıma için Chrome veya Edge kullan');listen=false;$('#mic').classList.remove('on');return}
+ rec=new SR();rec.lang='tr-TR';rec.interimResults=false;
+ rec.onresult=e=>{$('#in').value=e.results[0][0].transcript;send(true)};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){listen=false;$('#mic').classList.remove('on');toast('Mikrofon izni gerekli')}};
+ rec.onend=()=>{if(listen&&!busy)setTimeout(()=>{if(listen&&!busy)startRec()},350)};
+ try{rec.start()}catch(e){}
+}
+$('#mic').onclick=()=>{
+ listen=!listen;$('#mic').classList.toggle('on',listen);
+ if(listen){speechSynthesis.cancel();startRec();toast('Dinliyorum. Tekrar basınca durur.')}else{try{rec&&rec.stop()}catch(e){}}
 };
-const hints={
-  sohbet:'Niko seninle sohbet ediyor 💬',
-  kod:'Kod modunda — dil belirt ya da direkt yaz 💻',
-  matematik:'Denklemi yaz, adım adım çözeyim 🧮',
-  gorsel:'Ne çizmemi istiyorsun? Tarif et 🖼️',
-  video:'Sahneyi anlat, animasyon hazırlayayım 🎬',
-  not:'Konuyu yaz veya metni yapıştır 📝',
-  yazi:'Ne yazmamı istersin? ✍️',
-  teshis:'Semptomlarını yaz, bilgi vereyim 🩺',
-};
-const placeholders={
-  sohbet:"Niko'ya bir şey sor...",
-  kod:'Hangi kodu yazmamı istersin?',
-  matematik:'Denklemi yaz (örn: 3x²+5x-2=0)',
-  gorsel:'Ne çizmemi istiyorsun?',
-  video:'Hangi animasyonu yapayım?',
-  not:'Hangi konuda not çıkarayım?',
-  yazi:'Ne yazmamı istersin?',
-  teshis:'Semptomlarını anlat...',
-};
-const modeGreets={
-  sohbet:'Sohbet modundayız! 😊 Ne konuşalım?',
-  kod:'Kod modu açık! 💻 Hangi dilde yazayım?',
-  matematik:'Matematik modundayız! 🧮 Soruyu ver, çözeyim.',
-  gorsel:'Görsel üretim modu! 🖼️ Ne çizmemi istersin?',
-  video:'Video modu açık! 🎬 Hangi sahneyi canlandırayım?',
-  not:'Not çıkarma modu! 📝 Konuyu veya metni ver.',
-  yazi:'Yazı modundayız! ✍️ Ne yazmamı istersin?',
-  teshis:'Teşhis destek modu. 🩺 Semptomlarını anlat. (Bu bilgilendirme amaçlıdır, doktor tavsiyesinin yerini tutmaz.)',
+$('#spk').onclick=()=>{speakOn=!speakOn;$('#spk').classList.toggle('act',speakOn);if(!speakOn)speechSynthesis.cancel();toast(speakOn?'Sesli yanıt açık':'Sesli yanıt kapalı')};
+$('#web').onclick=()=>{
+ if(!web){if(!confirm('Jarvis internette arama yapsın mı? Sorgularınız Google aramasına gönderilir.'))return}
+ web=!web;$('#web').classList.toggle('act',web);toast(web?'Web araması açık':'Web araması kapalı');
 };
 
-function setMode(m,btn){
-  mode=m;
-  document.querySelectorAll('.mpill').forEach(b=>b.classList.remove('act'));
-  btn.classList.add('act');
-  document.getElementById('hint').textContent=hints[m];
-  document.getElementById('msg-in').placeholder=placeholders[m]||"Yaz...";
-  renderChips();
-  addMsg('niko',modeGreets[m]);
+/* GÖRÜNTÜ */
+$('#cam').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{img={mime:f.type,data:r.result.split(',')[1],src:r.result};toast('Fotoğraf eklendi. Bir soru yazıp gönder.');$('#in').focus()};
+ r.readAsDataURL(f);e.target.value='';
+};
+
+/* API */
+async function gem(contents,sys,o={}){
+ if(o.model&&/image/.test(o.model))throw new Error('Görsel üretimi bu yayınlanmış sürümde yok.');
+ const sample=await claude.use('sample');
+ if(!sample)throw new Error('Yanıt servisi kullanılamıyor.');
+ const msgs=contents.map(c=>({role:c.role==='model'?'assistant':'user',content:c.parts.filter(p=>p.text).map(p=>p.text).join('\n')})).filter(m=>m.content);
+ while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+ if(sys&&msgs.length)msgs[0]={role:'user',content:'Talimat: '+sys+'\n\n'+msgs[0].content};
+ const imgs=[];
+ contents.forEach(c=>c.parts.forEach(p=>{if(p.inlineData){const bin=atob(p.inlineData.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);imgs.push(new Blob([u],{type:p.inlineData.mimeType}))}}));
+ const op={cache:false};
+ if(imgs.length){try{if((await sample.limits()).images)op.images=imgs.slice(-1)}catch(e){}}
+ const out=await sample(msgs,op);
+ return [{text:out.text}];
 }
 
-function renderChips(){
-  const c=document.getElementById('chips');
-  c.innerHTML='';
-  (chips_data[mode]||[]).forEach(q=>{
-    const b=document.createElement('button');
-    b.className='chip';b.textContent=q;
-    b.onclick=()=>{document.getElementById('msg-in').value=q;send()};
-    c.appendChild(b);
-  });
-}
-
-function initChat(){
-  addMsg('niko','Merhaba! 👋 Ben Niko.\nSana nasıl yardımcı olabilirim?\nYukarıdan bir mod seç ya da direkt yaz!');
-  renderChips();
-}
-
-function addMsg(who,text,extra=null){
-  const body=document.getElementById('chat-body');
-  const wrap=document.createElement('div');
-  wrap.className=`msg ${who}`;
-  const now=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-  const av=who==='niko'?`<div class="av n">N</div>`:`<div class="av u">👤</div>`;
-  let content=text.replace(/\n/g,'<br>');
-  if(extra==='image') content+=`<canvas class="chat-canvas" id="c${Date.now()}" width="300" height="190"></canvas>`;
-  if(extra==='video') content+=`<div class="vid-wrap"><canvas id="v${Date.now()}" width="300" height="170"></canvas><div class="play-ico">▶</div></div>`;
-  wrap.innerHTML=av+`<div class="bubble">${content}<time>${now}</time></div>`;
-  body.appendChild(wrap);
-  body.scrollTop=body.scrollHeight;
-  if(extra==='image'){const cv=wrap.querySelector('canvas');setTimeout(()=>drawImg(cv,text),80)}
-  if(extra==='video'){const cv=wrap.querySelector('canvas');setTimeout(()=>animVid(cv),80)}
-  return wrap;
-}
-
-function showTyping(){
-  const body=document.getElementById('chat-body');
-  const d=document.createElement('div');
-  d.className='msg niko';d.id='typ';
-  d.innerHTML=`<div class="av n">N</div><div class="bubble typing-bubble"><div class="td"></div><div class="td"></div><div class="td"></div></div>`;
-  body.appendChild(d);body.scrollTop=body.scrollHeight;
-}
-function removeTyping(){document.getElementById('typ')?.remove()}
-
-const delay=ms=>new Promise(r=>setTimeout(r,ms));
-
-async function send(){
-  const inp=document.getElementById('msg-in');
-  const txt=inp.value.trim();if(!txt)return;
-  addMsg('user',txt);inp.value='';
-  document.getElementById('sbtn').disabled=true;
-  document.getElementById('chips').innerHTML='';
-  showTyping();
-
-  if(mode==='gorsel'){
-    await delay(1300);removeTyping();
-    addMsg('niko',`Tamam! "${txt}" için görsel oluşturuyorum... 🎨 Buyur!`,'image');
-    document.getElementById('sbtn').disabled=false;renderChips();return;
+async function send(fromVoice){
+ if(busy)return;
+ const inp=$('#in'),text=inp.value.trim();
+ if(!text&&!img)return;
+ inp.value='';busy=true;
+ const myImg=img;img=null;
+ add('u',text,myImg&&myImg.src);
+ let reply='';
+ try{
+  if(mode==='harita'){
+   window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(text),'_blank');
+   reply='Rotayı Google Haritalar\'da açtım.';add('j',reply);
+  }else if(mode==='mesaj'){
+   const m=text.match(/^(\+?[\d\s]{7,})\s+(.+)$/s);
+   if(!m){reply='Şöyle yaz: numara boşluk mesaj. Örnek: 05551234567 Geliyorum';add('j',reply)}
+   else if(confirm('Bu mesaj '+m[1].trim()+' numarasına hazırlansın mı?\n\n'+m[2])){
+    location.href='sms:'+m[1].replace(/\s/g,'')+'?body='+encodeURIComponent(m[2]);
+    reply='Mesaj uygulamanda hazır. Göndermek için sen onaylarsın.';add('j',reply);
+   }else{reply='İptal ettim.';add('j',reply)}
+  }else if(mode==='gorsel'){
+   const t=add('j','Çiziyorum...');
+   const ps=await gem([{role:'user',parts:[{text:text}]}],null,{model:'gemini-2.5-flash-image',gen:{responseModalities:['TEXT','IMAGE']}});
+   t.remove();
+   const ip=ps.find(p=>p.inlineData),tp=ps.filter(p=>p.text).map(p=>p.text).join(' ');
+   if(ip){reply='İşte görsel.';add('j',reply,'data:'+ip.inlineData.mimeType+';base64,'+ip.inlineData.data)}
+   else{reply=tp||'Görsel üretilemedi. Bu özellik hesabında kapalı olabilir.';add('j',reply)}
+  }else{
+   const parts=[];
+   if(myImg)parts.push({inlineData:{mimeType:myImg.mime,data:myImg.data}});
+   parts.push({text:text||'Bu fotoğrafı açıkla.'});
+   hist.push({role:'user',parts});
+   const t=add('j','…');
+   const ps=await gem(hist.slice(-16),MODES[mode].s,web?{tools:[{google_search:{}}]}:{});
+   t.remove();
+   reply=ps.filter(p=>p.text).map(p=>p.text).join('')||'Cevap alamadım, tekrar dener misin?';
+   hist.push({role:'model',parts:[{text:reply}]});
+   add('j',reply);
   }
-  if(mode==='video'){
-    await delay(1500);removeTyping();
-    addMsg('niko',`"${txt}" animasyonu hazır! 🎬 İzleyebilirsin.`,'video');
-    document.getElementById('sbtn').disabled=false;renderChips();return;
-  }
-
-  // Claude API
-  const sys={
-    sohbet:'Sen Niko adında bir yapay zeka asistansın. Türkçe konuşursun. Kısa, samimi, enerjik ve insan gibi cümleler kullanırsın. Asla robotik veya resmi konuşmazsın. 1-3 cümle yeterli. Emoji kullanırsın ama abartmazsın.',
-    kod:'Sen Niko adında bir yapay zeka asistansın. Türkçe konuşursun. Kod yazarken kısa açıklama ekle, sonra kodu markdown bloğu içinde ver. Samimi ve direkt ol.',
-    matematik:'Sen Niko adında bir yapay zeka asistansın. Türkçe konuşursun. Matematik sorularını adım adım çöz. Her adımı kısaca açıkla. Net ve anlaşılır ol.',
-    not:'Sen Niko adında bir yapay zeka asistansın. Türkçe konuşursun. Not çıkarırken madde madde, başlıklı ve özlü yaz. Gereksiz şeyleri atla.',
-    yazi:'Sen Niko adında bir yapay zeka asistansın. Türkçe konuşursun. Yazı yazarken doğal, akıcı ve insan gibi bir üslup kullan.',
-    teshis:'Sen Niko adında bir yapay zeka asistansın. Türkçe konuşursun. Semptomlar hakkında genel bilgi verirsin ama her yanıtın sonunda "Bir doktora danışmanı öneririm." cümlesini eklersin. Kısa ve net ol.',
-  }[mode]||'Sen Niko adında kısa ve samimi cevaplar veren Türkçe bir yapay zeka asistansın.';
-
-  try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:[{role:'user',content:txt}]})
-    });
-    const data=await res.json();
-    removeTyping();
-    addMsg('niko',data.content?.[0]?.text||'Bir sorun oluştu, tekrar dener misin? 🙏');
-  }catch{
-    removeTyping();
-    addMsg('niko','Bağlantı hatası oluştu. 🙏 Tekrar dener misin?');
-  }
-  document.getElementById('sbtn').disabled=false;
-  renderChips();
+ }catch(e){
+  const t=document.querySelector('.m.j:last-child');
+  if(t&&t.textContent.startsWith('…'))t.remove();
+  let msg=String(e.message||e);
+  if(/API key|API_KEY|invalid/i.test(msg))msg='API anahtarı geçersiz görünüyor. ⚙ ile değiştir.';
+  else if(/quota|429/i.test(msg))msg='İstek sınırına ulaştın. Biraz bekleyip tekrar dene.';
+  else if(/Failed to fetch|NetworkError/i.test(msg))msg='Bağlantı kurulamadı. İnternetini kontrol et.';
+  reply=msg;add('j',msg);
+ }
+ busy=false;
+ if(speakOn&&reply)await speak(reply);
+ if(listen)setTimeout(()=>{if(listen&&!busy)startRec()},300);
 }
+$('#send').onclick=()=>send();
+$('#in').onkeydown=e=>{if(e.key==='Enter')send()};
 
-// ══ CANVAS IMAGE GENERATOR ══
-function drawImg(canvas,prompt){
-  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
-  const palettes=[
-    ['#0d1b2a','#1b4332','#00c896'],
-    ['#1a1a2e','#16213e','#e94560'],
-    ['#0f0c29','#302b63','#a8edea'],
-    ['#141e30','#243b55','#f9d423'],
-    ['#0b0c10','#1f2833','#45a29e'],
-  ];
-  const p=palettes[Math.floor(Math.random()*palettes.length)];
-  const g=ctx.createLinearGradient(0,0,0,h);
-  g.addColorStop(0,p[0]);g.addColorStop(.55,p[1]);g.addColorStop(1,p[2]);
-  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-  // stars
-  for(let i=0;i<55;i++){
-    ctx.beginPath();ctx.arc(Math.random()*w,Math.random()*h*.65,Math.random()*1.5,0,Math.PI*2);
-    ctx.fillStyle=`rgba(255,255,255,${Math.random()*.85+.15})`;ctx.fill();
-  }
-  // glowing orbs
-  for(let i=0;i<7;i++){
-    const x=Math.random()*w,y=Math.random()*h,r=15+Math.random()*55;
-    const rg=ctx.createRadialGradient(x,y,0,x,y,r);
-    rg.addColorStop(0,p[2]+'99');rg.addColorStop(1,'transparent');
-    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=rg;ctx.fill();
-  }
-  // horizon
-  const hg=ctx.createLinearGradient(0,h*.55,0,h);
-  hg.addColorStop(0,p[2]+'55');hg.addColorStop(1,p[2]+'00');
-  ctx.fillStyle=hg;ctx.fillRect(0,h*.55,w,h*.45);
-  // label
-  ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='10px DM Sans';
-  ctx.fillText('✨ Niko tarafından oluşturuldu',8,h-8);
+/* MODLAR */
+function buildModes(){
+ const m=$('#modes');m.innerHTML='';
+ Object.keys(MODES).forEach(k=>{
+  const b=document.createElement('button');b.className='md'+(k===mode?' act':'');b.textContent=MODES[k].n;
+  b.onclick=()=>{mode=k;hist=[];buildModes();$('#in').placeholder=HINT[k]||'Yaz veya mikrofona bas...';toast(MODES[k].n+' modu')};
+  m.appendChild(b);
+ });
 }
+$('#dl').onclick=()=>{
+ if(!log.length){toast('Henüz sohbet yok');return}
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([log.join('\n\n')],{type:'text/plain;charset=utf-8'}));
+ a.download='jarvis-sohbet.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$('#rst').onclick=()=>{
+ if(confirm('Sohbet temizlensin mi?\n\nİptal dersen anahtarı değiştirme seçeneği sorulur.')){hist=[];log=[];$('#msgs').innerHTML='';hello();return}
+ 
+};
 
-// ══ CANVAS VIDEO ANIMATOR ══
-function animVid(canvas){
-  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
-  let t=0;
-  const pts=Array.from({length:38},()=>({
-    x:Math.random()*w,y:Math.random()*h,
-    vx:(Math.random()-.5)*1.8,vy:(Math.random()-.5)*1.8,
-    r:2+Math.random()*4,hue:Math.random()*360
-  }));
-  function frame(){
-    ctx.fillStyle='rgba(5,8,15,.16)';ctx.fillRect(0,0,w,h);
-    pts.forEach(p=>{
-      p.x+=p.vx;p.y+=p.vy;p.hue+=.6;
-      if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
-      const rg=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*2.5);
-      rg.addColorStop(0,`hsla(${p.hue},100%,65%,.95)`);rg.addColorStop(1,'transparent');
-      ctx.beginPath();ctx.arc(p.x,p.y,p.r*2.5,0,Math.PI*2);ctx.fillStyle=rg;ctx.fill();
-    });
-    ctx.strokeStyle='rgba(0,255,170,.12)';ctx.lineWidth=1.5;ctx.beginPath();
-    for(let x=0;x<=w;x+=2){
-      const y=h/2+Math.sin(x*.04+t)*h*.14+Math.sin(x*.025-t*.8)*h*.07;
-      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
-    }
-    ctx.stroke();
-    t+=.045;requestAnimationFrame(frame);
-  }
-  frame();
-}
+/* KURULUM */
+function showSetup(){$('#setup').classList.add('on');$('#keyin').value='';$('#err').textContent=''}
+$('#keygo').onclick=async()=>{
+ const k=$('#keyin').value.trim();
+ if(k.length<20){$('#err').textContent='Anahtar çok kısa görünüyor. Tamamını yapıştırdığından emin ol.';return}
+ $('#keygo').textContent='Kontrol ediliyor...';key=k;
+ try{
+  await gem([{role:'user',parts:[{text:'Merhaba'}]}],null);
+  LS.set('jv_key',k);$('#setup').classList.remove('on');hello();
+ }catch(e){key='';$('#err').textContent='Anahtar çalışmadı: '+String(e.message).slice(0,120)}
+ $('#keygo').textContent='Başla';
+};
+$('#keyin').onkeydown=e=>{if(e.key==='Enter')$('#keygo').click()};
+
+function hello(){add('j','Merhaba, ben Jarvis. Yaz ya da 🎤 ile konuş. Üstten bir mod seçebilirsin.')}
+buildModes();
+key='x';hello();
 </script>
 </body>
 </html>
