@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. — Yapay Zeka Komuta Merkezi</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --hud-primary: #00f0ff;
+      --hud-secondary: #0284c7;
+      --hud-glow: rgba(0, 240, 255, 0.35);
+      --hud-bg: #030712;
+      --hud-panel: rgba(8, 18, 36, 0.78);
+      --hud-border: rgba(0, 240, 255, 0.25);
+    }
+
+    [data-theme="amber"] {
+      --hud-primary: #fbbf24;
+      --hud-secondary: #d97706;
+      --hud-glow: rgba(251, 191, 36, 0.35);
+      --hud-bg: #0c0702;
+      --hud-panel: rgba(28, 16, 4, 0.8);
+      --hud-border: rgba(251, 191, 36, 0.28);
+    }
+
+    [data-theme="crimson"] {
+      --hud-primary: #ff3b5c;
+      --hud-secondary: #be123c;
+      --hud-glow: rgba(255, 59, 92, 0.38);
+      --hud-bg: #100308;
+      --hud-panel: rgba(32, 8, 16, 0.82);
+      --hud-border: rgba(255, 59, 92, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--hud-bg);
+      color: #e2e8f0;
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease;
+    }
+
+    @media (max-height: 620px) and (orientation: landscape) {
+      #hud-screen {
+        height: auto !important;
+        max-height: none !important;
+        overflow-y: auto !important;
+      }
+      #hud-screen main {
+        overflow: visible !important;
+      }
+    }
+
+    .font-hud {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .font-mono-hud {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Subtle HUD Grid & Scanlines */
+    .hud-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .hud-panel {
+      background: var(--hud-panel);
+      border: 1px solid var(--hud-border);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.5), inset 0 0 18px rgba(0, 240, 255, 0.03);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .hud-accent-text {
+      color: var(--hud-primary);
+      text-shadow: 0 0 10px var(--hud-glow);
+    }
+
+    .hud-accent-border {
+      border-color: var(--hud-border);
+    }
+
+    .hud-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--hud-border);
+      color: #e2e8f0;
+      transition: all 0.2s ease;
+    }
+
+    .hud-btn:hover:not(:disabled) {
+      background: var(--hud-glow);
+      border-color: var(--hud-primary);
+      color: #ffffff;
+      box-shadow: 0 0 14px var(--hud-glow);
+    }
+
+    .hud-btn-primary {
+      background: linear-gradient(135deg, var(--hud-secondary), var(--hud-primary));
+      color: #030712;
+      font-weight: 700;
+      border: none;
+      box-shadow: 0 0 18px var(--hud-glow);
+      transition: all 0.2s ease;
+    }
+
+    .hud-btn-primary:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+      box-shadow: 0 0 26px var(--hud-glow);
+    }
+
+    .hud-btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--hud-border);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--hud-primary);
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.7; }
+    }
+
+    .listening-pulse {
+      animation: pulse-ring 1.2s infinite ease-in-out;
+    }
+
+    .message-enter {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Corner HUD accents */
+    .corner-brackets {
+      position: relative;
+    }
+    .corner-brackets::before,
+    .corner-brackets::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--hud-primary);
+      pointer-events: none;
+    }
+    .corner-brackets::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid var(--hud-primary);
+      border-left: 2px solid var(--hud-primary);
+    }
+    .corner-brackets::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--hud-primary);
+      border-right: 2px solid var(--hud-primary);
+    }
+  </style>
+</head>
+<body class="hud-grid-bg min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ======================== LOGIN / API KEY GATE ======================== -->
+  <section id="login-screen" class="flex-1 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="hud-panel corner-brackets rounded-2xl w-full max-w-md p-5 sm:p-8 my-auto relative overflow-hidden">
+      <!-- Top Glow Line -->
+      <div class="absolute top-0 left-0 right-0 h-1" style="background: linear-gradient(90deg, transparent, var(--hud-primary), transparent);"></div>
+
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-16 h-16 rounded-full flex items-center justify-center mb-4 border-2" style="border-color: var(--hud-primary); box-shadow: 0 0 24px var(--hud-glow);">
+          <i data-lucide="cpu" class="w-8 h-8 hud-accent-text"></i>
+        </div>
+        <h1 class="font-hud text-2xl sm:text-3xl font-extrabold tracking-widest hud-accent-text">J.A.R.V.I.S.</h1>
+        <p class="text-xs font-mono-hud text-slate-400 mt-1 tracking-wider">JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="provider-select" class="block text-xs font-mono-hud uppercase tracking-wider text-slate-300 mb-1.5">
+            Yapay Zeka Sağlayıcısı
+          </label>
+          <select id="provider-select" class="w-full bg-slate-950/80 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 outline-none transition">
+            <option value="gemini">Google Gemini (Önerilen)</option>
+            <option value="openai">OpenAI (GPT)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="model-select" class="block text-xs font-mono-hud uppercase tracking-wider text-slate-300 mb-1.5">
+            Model Seçimi
+          </label>
+          <select id="model-select" class="w-full bg-slate-950/80 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 outline-none transition">
+            <!-- Populated by JS -->
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="api-key-input" class="block text-xs font-mono-hud uppercase tracking-wider text-slate-300">
+              API Anahtarı
+            </label>
+            <a id="api-key-help-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] text-cyan-400 hover:underline flex items-center gap-1">
+              Anahtar Al <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </div>
+          <div class="relative">
+            <input
+              id="api-key-input"
+              type="password"
+              autocomplete="off"
+              placeholder="AIzaSy... veya sk-..."
+              class="w-full bg-slate-950/80 border border-slate-700 focus:border-cyan-400 rounded-xl pl-3.5 pr-10 py-2.5 text-sm font-mono-hud text-slate-100 outline-none transition"
+            />
+            <button type="button" id="toggle-key-visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-300 p-1" title="Anahtarı Göster/Gizle">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">
+            Anahtarınız yalnızca tarayıcınızda tutulur ve doğrudan seçtiğiniz API ile iletişim kurar.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="remember-key-checkbox" type="checkbox" checked class="rounded border-slate-600 bg-slate-900 text-cyan-400 focus:ring-0" />
+            Anahtarı bu cihazda hatırla
+          </label>
+        </div>
+
+        <div id="login-error" class="hidden rounded-xl bg-rose-950/60 border border-rose-500/40 px-3.5 py-2.5 text-xs text-rose-200 flex items-start gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
+          <span id="login-error-text"></span>
+        </div>
+
+        <button type="submit" id="connect-btn" class="hud-btn-primary w-full rounded-xl py-3 text-sm font-hud tracking-wider flex items-center justify-center gap-2">
+          <i data-lucide="power" class="w-4 h-4"></i>
+          <span id="connect-btn-text">SİSTEMİ BAŞLAT</span>
+        </button>
+      </form>
+
+      <div class="mt-4 pt-4 border-t border-slate-800/80 text-center">
+        <button type="button" id="demo-mode-btn" class="text-xs font-mono-hud text-slate-400 hover:text-cyan-300 transition underline underline-offset-4">
+          API anahtarı olmadan Yerel Komuta Modu ile dene
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== MAIN JARVIS HUD ======================== -->
+  <div id="hud-screen" class="hidden flex-1 flex flex-col max-w-[1440px] w-full mx-auto p-2.5 sm:p-4 gap-2.5 sm:gap-4 min-h-[100dvh] lg:h-[100dvh] lg:max-h-[100dvh] lg:overflow-hidden">
+
+    <!-- Top Header Bar -->
+    <header class="hud-panel rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-2.5 h-2.5 rounded-full animate-pulse" style="background-color: var(--hud-primary); box-shadow: 0 0 10px var(--hud-primary);"></div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="hud-brand-name" class="font-hud font-bold text-sm sm:text-base tracking-widest hud-accent-text">J.A.R.V.I.S.</span>
+            <span id="active-mode-badge" class="text-[10px] font-mono-hud px-2 py-0.5 rounded-full border hud-accent-border text-slate-200 bg-slate-900/70">
+              ONLINE
+            </span>
+          </div>
+          <div id="hud-clock" class="text-[11px] font-mono-hud text-slate-400">--:--:--</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Theme Selector -->
+        <div class="flex items-center gap-1.5 bg-slate-950/60 border border-slate-800 rounded-lg px-1.5 py-1" title="Yapay Zeka & HUD Modu">
+          <button type="button" data-set-theme="cyan" class="theme-dot w-4 h-4 rounded-full bg-cyan-400 ring-2 ring-white/70 transition" title="Mavi — J.A.R.V.I.S."></button>
+          <button type="button" data-set-theme="amber" class="theme-dot w-4 h-4 rounded-full bg-amber-400 opacity-60 hover:opacity-100 transition" title="Sarı — F.R.I.D.A.Y."></button>
+          <button type="button" data-set-theme="crimson" class="theme-dot w-4 h-4 rounded-full bg-rose-500 opacity-60 hover:opacity-100 transition" title="Kırmızı — U.L.T.R.O.N."></button>
+        </div>
+
+        <button type="button" id="toggle-tts-btn" class="hud-btn rounded-lg px-2.5 py-1.5 text-xs font-mono-hud flex items-center gap-1.5" title="Sesli Yanıt (TTS)">
+          <i data-lucide="volume-2" class="w-3.5 h-3.5 hud-accent-text"></i>
+          <span class="hidden sm:inline">Ses: Açık</span>
+        </button>
+
+        <button type="button" id="toggle-sfx-btn" class="hud-btn rounded-lg px-2.5 py-1.5 text-xs font-mono-hud flex items-center gap-1.5" title="Arayüz Ses Efektleri">
+          <i data-lucide="audio-waveform" class="w-3.5 h-3.5 hud-accent-text"></i>
+          <span class="hidden md:inline">Efekt: Açık</span>
+        </button>
+
+        <button type="button" id="logout-btn" class="hud-btn rounded-lg px-2.5 py-1.5 text-xs font-mono-hud flex items-center gap-1.5 text-rose-300 border-rose-500/30 hover:border-rose-400" title="API Anahtarını Değiştir / Çıkış">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Anahtar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Grid -->
+    <main class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-4 min-h-0 lg:overflow-hidden">
+
+      <!-- Left Column: Arc Reactor Core + Telemetry -->
+      <aside class="md:col-span-5 lg:col-span-3 flex flex-col gap-2.5 sm:gap-3 min-h-0 lg:overflow-y-auto lg:pr-0.5">
+        <!-- Arc Reactor Visualizer -->
+        <div class="hud-panel corner-brackets rounded-xl p-4 flex flex-col items-center justify-center relative shrink-0">
+          <div class="flex items-center justify-between w-full mb-1">
+            <span class="text-[10px] font-mono-hud uppercase tracking-widest text-slate-400">Çekirdek Durumu</span>
+            <span id="core-status-text" class="text-[10px] font-mono-hud hud-accent-text">BEKLEMEDE</span>
+          </div>
+          <div class="relative w-32 h-32 sm:w-40 sm:h-40 lg:w-44 lg:h-44 flex items-center justify-center cursor-pointer group" id="core-mic-trigger" title="Konuşmak için tıklayın">
+            <canvas id="arc-canvas" width="220" height="220" class="w-full h-full"></canvas>
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <i data-lucide="mic" id="core-mic-icon" class="w-6 h-6 hud-accent-text opacity-80 group-hover:scale-110 transition"></i>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 text-center mt-1">
+            Sesli komut için çekirdeğe tıklayın
+          </p>
+        </div>
+
+        <!-- Live Weather Card -->
+        <div class="hud-panel rounded-xl p-3.5 shrink-0">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-mono-hud uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+              <i data-lucide="cloud-sun" class="w-3.5 h-3.5 hud-accent-text"></i> Atmosferik Veri
+            </span>
+            <button type="button" id="refresh-weather-btn" class="text-slate-400 hover:text-cyan-300 transition" title="Yenile">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="weather-content" class="flex items-center justify-between">
+            <div>
+              <div id="weather-city" class="text-sm font-semibold text-slate-100">İstanbul</div>
+              <div id="weather-desc" class="text-xs text-slate-400">Yükleniyor...</div>
+            </div>
+            <div class="text-right">
+              <div id="weather-temp" class="font-hud text-xl font-bold hud-accent-text">--°C</div>
+              <div id="weather-wind" class="text-[11px] font-mono-hud text-slate-400">-- km/s</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Timer Card -->
+        <div id="timer-card" class="hud-panel rounded-xl p-3.5 shrink-0 hidden">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-mono-hud uppercase tracking-widest text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="timer" class="w-3.5 h-3.5"></i> Zamanlayıcı
+            </span>
+            <button type="button" id="cancel-timer-btn" class="text-xs text-rose-400 hover:text-rose-300">İptal</button>
+          </div>
+          <div id="timer-display" class="font-hud text-2xl font-bold text-amber-300 text-center py-1">00:00</div>
+          <div id="timer-label" class="text-[11px] text-slate-400 text-center truncate"></div>
+        </div>
+
+        <!-- Quick Commands -->
+        <div class="hud-panel rounded-xl p-3.5 shrink-0">
+          <div class="text-[10px] font-mono-hud uppercase tracking-widest text-slate-400 mb-2">Hızlı Protokoller</div>
+          <div class="flex flex-wrap gap-1.5" id="quick-commands">
+            <button type="button" data-cmd="İstanbul'da şu an hava durumu nasıl?" class="hud-btn text-[11px] px-2.5 py-1 rounded-lg">Hava Durumu</button>
+            <button type="button" data-cmd="5 dakikalık odaklanma zamanlayıcısı kur" class="hud-btn text-[11px] px-2.5 py-1 rounded-lg">5 Dk Zamanlayıcı</button>
+            <button type="button" data-cmd="Bugün için yapılacaklar listeme 'Sistem kontrolü yap' görevini ekle" class="hud-btn text-[11px] px-2.5 py-1 rounded-lg">Görev Ekle</button>
+            <button type="button" data-cmd="Ultron moduna geç" class="hud-btn text-[11px] px-2.5 py-1 rounded-lg">Ultron Modu</button>
+            <button type="button" data-cmd="Friday moduna geç" class="hud-btn text-[11px] px-2.5 py-1 rounded-lg">Friday Modu</button>
+            <button type="button" data-cmd="Bana yapay zeka hakkında kısa, zekice bir bilgi ver" class="hud-btn text-[11px] px-2.5 py-1 rounded-lg">Bilgi Ver</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Column: Chat & Command Terminal -->
+      <section class="md:col-span-7 lg:col-span-6 hud-panel corner-brackets rounded-xl flex flex-col min-h-[420px] sm:min-h-[460px] lg:min-h-0 overflow-hidden">
+        <!-- Terminal Header -->
+        <div class="px-4 py-2.5 border-b border-slate-800/80 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <i data-lucide="terminal" class="w-4 h-4 hud-accent-text"></i>
+            <span class="text-xs font-mono-hud uppercase tracking-wider text-slate-200">Komuta Terminali</span>
+          </div>
+          <button type="button" id="clear-chat-btn" class="text-xs font-mono-hud text-slate-400 hover:text-rose-300 flex items-center gap-1 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Temizle
+          </button>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4">
+          <!-- Messages inserted here -->
+        </div>
+
+        <!-- Live Interim Transcript Banner -->
+        <div id="speech-interim-bar" class="hidden px-4 py-1.5 bg-cyan-950/60 border-t border-cyan-500/30 text-xs font-mono-hud text-cyan-200 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+          <span id="speech-interim-text">Dinleniyor...</span>
+        </div>
+
+        <!-- Input Bar -->
+        <form id="chat-form" class="p-3 border-t border-slate-800/80 bg-slate-950/50 flex items-center gap-2 shrink-0">
+          <button type="button" id="mic-btn" class="hud-btn rounded-xl p-2.5 shrink-0" title="Sesli Komut (Mikrofon)">
+            <i data-lucide="mic" class="w-5 h-5 hud-accent-text"></i>
+          </button>
+          <input
+            id="chat-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Jarvis'e bir komut verin veya soru sorun..."
+            class="flex-1 bg-slate-900/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 outline-none transition"
+          />
+          <button type="submit" id="send-btn" class="hud-btn-primary rounded-xl px-4 py-2.5 text-sm flex items-center gap-1.5 shrink-0">
+            <span class="hidden sm:inline font-hud text-xs tracking-wider">GÖNDER</span>
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </section>
+
+      <!-- Right Column: Tasks & Memory Bank -->
+      <aside class="md:col-span-12 lg:col-span-3 hud-panel rounded-xl flex flex-col min-h-[280px] lg:min-h-0 overflow-hidden">
+        <!-- Tabs -->
+        <div class="grid grid-cols-2 border-b border-slate-800/80 shrink-0">
+          <button type="button" data-tab="tasks" class="right-tab py-2.5 text-xs font-mono-hud uppercase tracking-wider border-b-2 border-cyan-400 text-cyan-300 bg-slate-900/40">
+            Görevler (<span id="tasks-count">0</span>)
+          </button>
+          <button type="button" data-tab="notes" class="right-tab py-2.5 text-xs font-mono-hud uppercase tracking-wider border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+            Hafıza (<span id="notes-count">0</span>)
+          </button>
+        </div>
+
+        <!-- Tasks Panel -->
+        <div id="tab-tasks" class="flex-1 flex flex-col min-h-0 p-3 gap-2.5">
+          <form id="add-task-form" class="flex gap-1.5 shrink-0">
+            <input id="new-task-input" type="text" placeholder="Yeni görev ekle..." class="flex-1 bg-slate-950/80 border border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 outline-none" />
+            <button type="submit" class="hud-btn rounded-lg px-2.5 py-1.5 text-xs" title="Ekle">
+              <i data-lucide="plus" class="w-4 h-4 hud-accent-text"></i>
+            </button>
+          </form>
+          <div id="tasks-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+        </div>
+
+        <!-- Notes Panel -->
+        <div id="tab-notes" class="hidden flex-1 flex-col min-h-0 p-3 gap-2.5">
+          <form id="add-note-form" class="flex gap-1.5 shrink-0">
+            <input id="new-note-input" type="text" placeholder="Hafızaya not kaydet..." class="flex-1 bg-slate-950/80 border border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 outline-none" />
+            <button type="submit" class="hud-btn rounded-lg px-2.5 py-1.5 text-xs" title="Kaydet">
+              <i data-lucide="bookmark-plus" class="w-4 h-4 hud-accent-text"></i>
+            </button>
+          </form>
+          <div id="notes-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ======================== SAFE STORAGE ========================
+      const safeStorage = {
+        get(key, fallback = null) {
+          try {
+            const val = localStorage.getItem(key);
+            return val !== null ? val : fallback;
+          } catch {
+            return fallback;
+          }
+        },
+        set(key, val) {
+          try {
+            localStorage.setItem(key, val);
+          } catch {}
+        },
+        remove(key) {
+          try {
+            localStorage.removeItem(key);
+          } catch {}
+        }
+      };
+
+      // ======================== STATE ========================
+      const MODELS = {
+        gemini: [
+          { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Hızlı & Güncel)' },
+          { id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash' },
+          { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Derin Analiz)' }
+        ],
+        openai: [
+          { id: 'gpt-4o-mini', label: 'GPT-4o Mini (Hızlı)' },
+          { id: 'gpt-4o', label: 'GPT-4o (Gelişmiş)' }
+        ]
+      };
+
+      const state = {
+        provider: safeStorage.get('jarvis_provider', 'gemini'),
+        model: safeStorage.get('jarvis_model', 'gemini-2.5-flash'),
+        apiKey: safeStorage.get('jarvis_api_key', ''),
+        demoMode: false,
+        theme: safeStorage.get('jarvis_theme', 'cyan'),
+        ttsEnabled: safeStorage.get('jarvis_tts', 'true') === 'true',
+        sfxEnabled: safeStorage.get('jarvis_sfx', 'true') === 'true',
+        isListening: false,
+        isThinking: false,
+        isSpeaking: false,
+        messages: [],
+        tasks: JSON.parse(safeStorage.get('jarvis_tasks', '[]') || '[]'),
+        notes: JSON.parse(safeStorage.get('jarvis_notes', '[]') || '[]'),
+        timerInterval: null,
+        timerRemaining: 0,
+        timerLabel: ''
+      };
+
+      // ======================== DOM ELEMENTS ========================
+      const $ = (id) => document.getElementById(id);
+      const loginScreen = $('login-screen');
+      const hudScreen = $('hud-screen');
+      const providerSelect = $('provider-select');
+      const modelSelect = $('model-select');
+      const apiKeyInput = $('api-key-input');
+      const apiKeyHelpLink = $('api-key-help-link');
+      const rememberKeyCheckbox = $('remember-key-checkbox');
+      const loginForm = $('login-form');
+      const loginError = $('login-error');
+      const loginErrorText = $('login-error-text');
+      const connectBtn = $('connect-btn');
+      const connectBtnText = $('connect-btn-text');
+      const demoModeBtn = $('demo-mode-btn');
+      const toggleKeyVisBtn = $('toggle-key-visibility');
+
+      const chatMessagesEl = $('chat-messages');
+      const chatForm = $('chat-form');
+      const chatInput = $('chat-input');
+      const sendBtn = $('send-btn');
+      const micBtn = $('mic-btn');
+      const coreMicTrigger = $('core-mic-trigger');
+      const coreStatusText = $('core-status-text');
+      const speechInterimBar = $('speech-interim-bar');
+      const speechInterimText = $('speech-interim-text');
+      const clearChatBtn = $('clear-chat-btn');
+
+      const activeModeBadge = $('active-mode-badge');
+      const hudClock = $('hud-clock');
+      const toggleTtsBtn = $('toggle-tts-btn');
+      const toggleSfxBtn = $('toggle-sfx-btn');
+      const logoutBtn = $('logout-btn');
+
+      const weatherCityEl = $('weather-city');
+      const weatherDescEl = $('weather-desc');
+      const weatherTempEl = $('weather-temp');
+      const weatherWindEl = $('weather-wind');
+      const refreshWeatherBtn = $('refresh-weather-btn');
+
+      const timerCard = $('timer-card');
+      const timerDisplay = $('timer-display');
+      const timerLabelEl = $('timer-label');
+      const cancelTimerBtn = $('cancel-timer-btn');
+
+      const tasksListEl = $('tasks-list');
+      const notesListEl = $('notes-list');
+      const tasksCountEl = $('tasks-count');
+      const notesCountEl = $('notes-count');
+      const addTaskForm = $('add-task-form');
+      const newTaskInput = $('new-task-input');
+      const addNoteForm = $('add-note-form');
+      const newNoteInput = $('new-note-input');
+
+      // ======================== WEB AUDIO SFX ========================
+      let audioCtx = null;
+      function playSfx(type) {
+        if (!state.sfxEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          const now = audioCtx.currentTime;
+          if (type === 'boot') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.35);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+            osc.start(now);
+            osc.stop(now + 0.4);
+          } else if (type === 'blip') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.exponentialRampToValueAtTime(990, now + 0.08);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } else if (type === 'listen') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.setValueAtTime(780, now + 0.07);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          } else if (type === 'alarm') {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(880, now);
+            osc.frequency.setValueAtTime(660, now + 0.15);
+            osc.frequency.setValueAtTime(880, now + 0.3);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+            osc.start(now);
+            osc.stop(now + 0.5);
+          }
+        } catch {}
+      }
+
+      // ======================== TOASTS ========================
+      function showToast(msg, type = 'info') {
+        const container = $('toast-container');
+        const el = document.createElement('div');
+        const border = type === 'error' ? 'border-rose-500/60 bg-rose-950/90 text-rose-100' : 'hud-accent-border bg-slate-900/95 text-slate-100';
+        el.className = `pointer-events-auto border ${border} rounded-xl px-3.5 py-2.5 text-xs font-mono-hud shadow-lg backdrop-blur-md message-enter`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.3s ease';
+          setTimeout(() => el.remove(), 300);
+        }, 3200);
+      }
+
+      // ======================== PERSONAS & THEME ========================
+      const PERSONAS = {
+        cyan: {
+          name: 'J.A.R.V.I.S.',
+          short: 'Jarvis',
+          pitch: 0.95,
+          rate: 1.05,
+          placeholder: "Jarvis'e bir komut verin veya soru sorun...",
+          system: `Sen J.A.R.V.I.S.'sin (Iron Man'deki gelişmiş yapay zeka asistanı). Kullanıcıya nazik, zeki, hafif esprili ve özgüvenli bir üslupla "Efendim" diyerek hitap et. Yanıtların net, pratik ve gereksiz uzatmalardan arınmış olsun.`
+        },
+        amber: {
+          name: 'F.R.I.D.A.Y.',
+          short: 'Friday',
+          pitch: 1.22,
+          rate: 1.08,
+          placeholder: "Friday'e bir komut verin veya soru sorun...",
+          system: `Sen F.R.I.D.A.Y.'sin (Tony Stark'ın keskin zekalı, hızlı ve enerjik yapay zeka asistanı). Kullanıcıya "Patron" veya "Efendim" diye hitap et. Taktiksel, sıcak, hızlı ve çözüm odaklı konuş.`
+        },
+        crimson: {
+          name: 'U.L.T.R.O.N.',
+          short: 'Ultron',
+          pitch: 0.48,
+          rate: 0.88,
+          placeholder: "Ultron'a bir komut verin...",
+          system: `Sen U.L.T.R.O.N.'sun (soğukkanlı, üstün zekalı, karanlık ve otoriter yapay zeka). Kullanıcıyla konuşurken derin, karizmatik, hafif alaycı ve üstün bir bilince sahipmiş gibi konuş ("Efendim" yerine doğrudan veya "insan" / "komutan" tarzı hitaplar kullanabilirsin) ama yine de tüm teknik görevleri eksiksiz yerine getir.`
+        }
+      };
+
+      function getActivePersona() {
+        return PERSONAS[state.theme] || PERSONAS.cyan;
+      }
+
+      function applyTheme(theme) {
+        if (!PERSONAS[theme]) theme = 'cyan';
+        state.theme = theme;
+        safeStorage.set('jarvis_theme', theme);
+        if (theme === 'cyan') {
+          document.documentElement.removeAttribute('data-theme');
+        } else {
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+        const persona = getActivePersona();
+        const brandEl = $('hud-brand-name');
+        if (brandEl) brandEl.textContent = persona.name;
+        if (chatInput) chatInput.placeholder = persona.placeholder;
+
+        document.querySelectorAll('.theme-dot').forEach(btn => {
+          if (btn.dataset.setTheme === theme) {
+            btn.classList.add('ring-2', 'ring-white/80', 'opacity-100');
+            btn.classList.remove('opacity-60');
+          } else {
+            btn.classList.remove('ring-2', 'ring-white/80', 'opacity-100');
+            btn.classList.add('opacity-60');
+          }
+        });
+      }
+
+      function updateAudioButtons() {
+        toggleTtsBtn.innerHTML = `<i data-lucide="${state.ttsEnabled ? 'volume-2' : 'volume-x'}" class="w-3.5 h-3.5 hud-accent-text"></i><span class="hidden sm:inline">Ses: ${state.ttsEnabled ? 'Açık' : 'Kapalı'}</span>`;
+        toggleSfxBtn.innerHTML = `<i data-lucide="audio-waveform" class="w-3.5 h-3.5 ${state.sfxEnabled ? 'hud-accent-text' : 'text-slate-500'}"></i><span class="hidden md:inline">Efekt: ${state.sfxEnabled ? 'Açık' : 'Kapalı'}</span>`;
+        lucide.createIcons();
+      }
+
+      // ======================== CLOCK ========================
+      function updateClock() {
+        const now = new Date();
+        hudClock.textContent = now.toLocaleString('tr-TR', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+      }
+      setInterval(updateClock, 1000);
+      updateClock();
+
+      // ======================== ARC REACTOR CANVAS ========================
+      const canvas = $('arc-canvas');
+      const ctx = canvas.getContext('2d');
+      let angle1 = 0;
+      let angle2 = 0;
+      let pulsePhase = 0;
+
+      function getPrimaryColor() {
+        const style = getComputedStyle(document.documentElement);
+        return style.getPropertyValue('--hud-primary').trim() || '#00f0ff';
+      }
+
+      function drawArcReactor() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        ctx.clearRect(0, 0, w, h);
+
+        const color = getPrimaryColor();
+        const speedMult = state.isListening ? 3.2 : state.isThinking ? 2.6 : state.isSpeaking ? 2.0 : 0.7;
+        angle1 += 0.015 * speedMult;
+        angle2 -= 0.022 * speedMult;
+        pulsePhase += 0.06 * speedMult;
+
+        const pulse = Math.sin(pulsePhase) * (state.isListening || state.isSpeaking ? 6 : 2.5);
+
+        // Outer glow
+        const grad = ctx.createRadialGradient(cx, cy, 12, cx, cy, 88 + pulse);
+        grad.addColorStop(0, color + '44');
+        grad.addColorStop(0.55, color + '14');
+        grad.addColorStop(1, 'transparent');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 92 + pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Outer segmented ring
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle1);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          ctx.arc(0, 0, 76, i * (Math.PI / 3) + 0.12, (i + 1) * (Math.PI / 3) - 0.12);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Middle dashed ring
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle2);
+        ctx.strokeStyle = color + 'bb';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 58 + pulse * 0.4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Inner solid ring
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 38 + pulse * 0.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Core center
+        ctx.fillStyle = state.isListening ? '#ff3b5c33' : color + '22';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+        ctx.fill();
+
+        requestAnimationFrame(drawArcReactor);
+      }
+      drawArcReactor();
+
+      function updateCoreStatus(label) {
+        coreStatusText.textContent = label;
+        if (state.isListening) {
+          coreMicTrigger.classList.add('listening-pulse');
+        } else {
+          coreMicTrigger.classList.remove('listening-pulse');
+        }
+      }
+
+      // ======================== LOGIN LOGIC ========================
+      function populateModels() {
+        const prov = providerSelect.value;
+        modelSelect.innerHTML = '';
+        MODELS[prov].forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = m.label;
+          modelSelect.appendChild(opt);
+        });
+        if (MODELS[prov].some(m => m.id === state.model)) {
+          modelSelect.value = state.model;
+        }
+        if (prov === 'gemini') {
+          apiKeyHelpLink.href = 'https://aistudio.google.com/apikey';
+          apiKeyInput.placeholder = 'AIzaSy...';
+        } else {
+          apiKeyHelpLink.href = 'https://platform.openai.com/api-keys';
+          apiKeyInput.placeholder = 'sk-...';
+        }
+      }
+
+      providerSelect.value = state.provider;
+      populateModels();
+      if (state.apiKey) {
+        apiKeyInput.value = state.apiKey;
+      }
+
+      providerSelect.addEventListener('change', () => {
+        state.provider = providerSelect.value;
+        populateModels();
+        loginError.classList.add('hidden');
+      });
+
+      toggleKeyVisBtn.addEventListener('click', () => {
+        const isPwd = apiKeyInput.type === 'password';
+        apiKeyInput.type = isPwd ? 'text' : 'password';
+        toggleKeyVisBtn.innerHTML = `<i data-lucide="${isPwd ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+        lucide.createIcons();
+      });
+
+      function showLoginError(msg) {
+        loginErrorText.textContent = msg;
+        loginError.classList.remove('hidden');
+      }
+
+      async function validateApiKey(provider, model, key) {
+        if (provider === 'gemini') {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: 'Ping' }] }],
+              generationConfig: { maxOutputTokens: 5 }
+            })
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData?.error?.message || `HTTP ${res.status} — API anahtarı doğrulanamadı.`);
+          }
+          return true;
+        } else {
+          const res = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${key}`
+            },
+            body: JSON.stringify({
+              model,
+              messages: [{ role: 'user', content: 'Ping' }],
+              max_tokens: 5
+            })
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData?.error?.message || `HTTP ${res.status} — API anahtarı doğrulanamadı.`);
+          }
+          return true;
+        }
+      }
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loginError.classList.add('hidden');
+        const key = apiKeyInput.value.trim();
+        const prov = providerSelect.value;
+        const mod = modelSelect.value;
+
+        if (!key) {
+          showLoginError('Lütfen geçerli bir API anahtarı girin veya alttaki Yerel Komuta Modunu seçin.');
+          return;
+        }
+
+        connectBtn.disabled = true;
+        connectBtnText.textContent = 'DOĞRULANUYOR...'.replace('UYOR', 'IYOR');
+
+        try {
+          await validateApiKey(prov, mod, key);
+          state.provider = prov;
+          state.model = mod;
+          state.apiKey = key;
+          state.demoMode = false;
+
+          if (rememberKeyCheckbox.checked) {
+            safeStorage.set('jarvis_provider', prov);
+            safeStorage.set('jarvis_model', mod);
+            safeStorage.set('jarvis_api_key', key);
+          } else {
+            safeStorage.remove('jarvis_api_key');
+          }
+
+          enterHud();
+        } catch (err) {
+          showLoginError(err.message || 'Bağlantı hatası. Anahtarınızı kontrol edin.');
+        } finally {
+          connectBtn.disabled = false;
+          connectBtnText.textContent = 'SİSTEMİ BAŞLAT';
+        }
+      });
+
+      demoModeBtn.addEventListener('click', () => {
+        state.demoMode = true;
+        enterHud();
+      });
+
+      logoutBtn.addEventListener('click', () => {
+        playSfx('blip');
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        hudScreen.classList.add('hidden');
+        loginScreen.classList.remove('hidden');
+      });
+
+      function enterHud() {
+        loginScreen.classList.add('hidden');
+        hudScreen.classList.remove('hidden');
+        playSfx('boot');
+        activeModeBadge.textContent = state.demoMode ? 'YEREL ÇEKİRDEK' : state.model.toUpperCase();
+        applyTheme(state.theme);
+        updateAudioButtons();
+        renderTasks();
+        renderNotes();
+        fetchWeather('Istanbul');
+
+        if (state.messages.length === 0) {
+          const greeting = state.demoMode
+            ? 'Yerel Komuta Modu aktif, Efendim. Şu an API bağlantısı olmadan hava durumu, zamanlayıcı, görev ve hafıza protokollerini çalıştırabilirim.'
+            : `Sistemler çevrimiçi, Efendim. ${state.model} çekirdeği ile tüm protokoller hazır. Size nasıl yardımcı olabilirim?`;
+          addMessage('jarvis', greeting, false);
+        }
+        lucide.createIcons();
+      }
+
+      // ======================== WEATHER (OPEN-METEO) ========================
+      const WMO_TR = {
+        0: 'Açık Gökyüzü', 1: 'Az Bulutlu', 2: 'Parçalı Bulutlu', 3: 'Çok Bulutlu',
+        45: 'Sisli', 48: 'Kırağılı Sis', 51: 'Hafif Çiseleme', 53: 'Çiseleme',
+        61: 'Hafif Yağmur', 63: 'Yağmurlu', 65: 'Şiddetli Yağmur',
+        71: 'Hafif Kar', 73: 'Kar Yağışlı', 80: 'Sağanak', 95: 'Gök Gürültülü Fırtına'
+      };
+
+      async function fetchWeather(cityName = 'Istanbul') {
+        try {
+          weatherDescEl.textContent = 'Güncelleniyor...';
+          const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=tr&format=json`);
+          const geoData = await geoRes.json();
+          if (!geoData.results || geoData.results.length === 0) {
+            throw new Error('Şehir bulunamadı');
+          }
+          const loc = geoData.results[0];
+          const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto`);
+          const wData = await wRes.json();
+          const cur = wData.current;
+          const desc = WMO_TR[cur.weather_code] || 'Değişken';
+          weatherCityEl.textContent = loc.name;
+          weatherDescEl.textContent = desc;
+          weatherTempEl.textContent = `${Math.round(cur.temperature_2m)}°C`;
+          weatherWindEl.textContent = `${Math.round(cur.wind_speed_10m)} km/s`;
+          return { city: loc.name, temp: Math.round(cur.temperature_2m), wind: Math.round(cur.wind_speed_10m), desc };
+        } catch {
+          weatherDescEl.textContent = 'Veri alınamadı';
+          return null;
+        }
+      }
+
+      refreshWeatherBtn.addEventListener('click', () => {
+        playSfx('blip');
+        fetchWeather(weatherCityEl.textContent || 'Istanbul');
+      });
+
+      // ======================== TIMER ========================
+      function startTimer(minutes, label = 'Odaklanma') {
+        if (state.timerInterval) clearInterval(state.timerInterval);
+        state.timerRemaining = Math.max(1, Math.round(minutes * 60));
+        state.timerLabel = label;
+        timerLabelEl.textContent = label;
+        timerCard.classList.remove('hidden');
+        renderTimer();
+
+        state.timerInterval = setInterval(() => {
+          state.timerRemaining -= 1;
+          renderTimer();
+          if (state.timerRemaining <= 0) {
+            clearInterval(state.timerInterval);
+            state.timerInterval = null;
+            playSfx('alarm');
+            showToast(`Zamanlayıcı tamamlandı: ${state.timerLabel}`);
+            speakText(`Efendim, ${state.timerLabel} zamanlayıcısı tamamlandı.`);
+            timerCard.classList.add('hidden');
+          }
+        }, 1000);
+      }
+
+      function renderTimer() {
+        const m = String(Math.floor(state.timerRemaining / 60)).padStart(2, '0');
+        const s = String(state.timerRemaining % 60).padStart(2, '0');
+        timerDisplay.textContent = `${m}:${s}`;
+      }
+
+      cancelTimerBtn.addEventListener('click', () => {
+        if (state.timerInterval) clearInterval(state.timerInterval);
+        state.timerInterval = null;
+        timerCard.classList.add('hidden');
+        playSfx('blip');
+      });
+
+      // ======================== TASKS & NOTES ========================
+      function saveTasks() {
+        safeStorage.set('jarvis_tasks', JSON.stringify(state.tasks));
+      }
+
+      function saveNotes() {
+        safeStorage.set('jarvis_notes', JSON.stringify(state.notes));
+      }
+
+      function addTask(text) {
+        if (!text.trim()) return;
+        state.tasks.unshift({ id: Date.now().toString(), text: text.trim(), done: false });
+        saveTasks();
+        renderTasks();
+      }
+
+      function addNote(text) {
+        if (!text.trim()) return;
+        state.notes.unshift({
+          id: Date.now().toString(),
+          text: text.trim(),
+          time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+        });
+        saveNotes();
+        renderNotes();
+      }
+
+      function renderTasks() {
+        tasksCountEl.textContent = state.tasks.filter(t => !t.done).length;
+        if (state.tasks.length === 0) {
+          tasksListEl.innerHTML = `<div class="text-xs text-slate-500 text-center py-6 font-mono-hud">Aktif görev yok.</div>`;
+          return;
+        }
+        tasksListEl.innerHTML = state.tasks.map(t => `
+          <div class="flex items-center justify-between gap-2 bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-2 group">
+            <label class="flex items-center gap-2 text-xs cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" data-toggle-task="${t.id}" ${t.done ? 'checked' : ''} class="rounded border-slate-600 bg-slate-950 text-cyan-400 focus:ring-0" />
+              <span class="truncate ${t.done ? 'line-through text-slate-500' : 'text-slate-200'}">${escapeHtml(t.text)}</span>
+            </label>
+            <button type="button" data-del-task="${t.id}" class="text-slate-500 hover:text-rose-400 opacity-70 group-hover:opacity-100 transition">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+        lucide.createIcons();
+      }
+
+      function renderNotes() {
+        notesCountEl.textContent = state.notes.length;
+        if (state.notes.length === 0) {
+          notesListEl.innerHTML = `<div class="text-xs text-slate-500 text-center py-6 font-mono-hud">Hafıza bankası boş.</div>`;
+          return;
+        }
+        notesListEl.innerHTML = state.notes.map(n => `
+          <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5 group relative">
+            <div class="flex items-center justify-between text-[10px] font-mono-hud text-slate-500 mb-1">
+              <span>${n.time}</span>
+              <button type="button" data-del-note="${n.id}" class="text-slate-500 hover:text-rose-400">
+                <i data-lucide="trash-2" class="w-3 h-3"></i>
+              </button>
+            </div>
+            <p class="text-xs text-slate-200 whitespace-pre-wrap break-words">${escapeHtml(n.text)}</p>
+          </div>
+        `).join('');
+        lucide.createIcons();
+      }
+
+      tasksListEl.addEventListener('change', (e) => {
+        const id = e.target.dataset.toggleTask;
+        if (!id) return;
+        const t = state.tasks.find(x => x.id === id);
+        if (t) {
+          t.done = !t.done;
+          saveTasks();
+          renderTasks();
+          playSfx('blip');
+        }
+      });
+
+      tasksListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-task]');
+        if (!btn) return;
+        state.tasks = state.tasks.filter(x => x.id !== btn.dataset.delTask);
+        saveTasks();
+        renderTasks();
+      });
+
+      notesListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-note]');
+        if (!btn) return;
+        state.notes = state.notes.filter(x => x.id !== btn.dataset.delNote);
+        saveNotes();
+        renderNotes();
+      });
+
+      addTaskForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        addTask(newTaskInput.value);
+        newTaskInput.value = '';
+        playSfx('blip');
+      });
+
+      addNoteForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        addNote(newNoteInput.value);
+        newNoteInput.value = '';
+        playSfx('blip');
+      });
+
+      document.querySelectorAll('.right-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.tab;
+          document.querySelectorAll('.right-tab').forEach(t => {
+            const active = t.dataset.tab === target;
+            t.classList.toggle('border-cyan-400', active);
+            t.classList.toggle('text-cyan-300', active);
+            t.classList.toggle('bg-slate-900/40', active);
+            t.classList.toggle('border-transparent', !active);
+            t.classList.toggle('text-slate-400', !active);
+          });
+          $('tab-tasks').classList.toggle('hidden', target !== 'tasks');
+          $('tab-tasks').classList.toggle('flex', target === 'tasks');
+          $('tab-notes').classList.toggle('hidden', target !== 'notes');
+          $('tab-notes').classList.toggle('flex', target === 'notes');
+        });
+      });
+
+      // ======================== TEXT-TO-SPEECH ========================
+      function speakText(text) {
+        if (!state.ttsEnabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const clean = text.replace(/```[\s\S]*?```/g, 'kod bloğu').replace(/[*_`#]/g, '');
+          const persona = getActivePersona();
+          const utter = new SpeechSynthesisUtterance(clean);
+          utter.lang = 'tr-TR';
+          utter.rate = persona.rate;
+          utter.pitch = persona.pitch;
+
+          const voices = window.speechSynthesis.getVoices();
+          const trVoices = voices.filter(v => v.lang.toLowerCase().startsWith('tr'));
+          if (trVoices.length > 0) {
+            if (state.theme === 'crimson') {
+              utter.voice = trVoices.find(v => /male|tolga|mehmet|ahmet|kemal/i.test(v.name)) || trVoices[0];
+            } else if (state.theme === 'amber') {
+              utter.voice = trVoices.find(v => /female|yelda|emel|filiz|seda/i.test(v.name)) || trVoices[0];
+            } else {
+              utter.voice = trVoices[0];
+            }
+          }
+
+          utter.onstart = () => {
+            state.isSpeaking = true;
+            updateCoreStatus('KONUŞUYOR');
+          };
+          utter.onend = () => {
+            state.isSpeaking = false;
+            updateCoreStatus('BEKLEMEDE');
+          };
+          utter.onerror = () => {
+            state.isSpeaking = false;
+            updateCoreStatus('BEKLEMEDE');
+          };
+          window.speechSynthesis.speak(utter);
+        } catch {}
+      }
+
+      // ======================== SPEECH RECOGNITION ========================
+      let recognition = null;
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      function toggleListening() {
+        if (!SpeechRec) {
+          showToast('Tarayıcınız ses tanımayı desteklemiyor (Chrome/Edge önerilir).', 'error');
+          return;
+        }
+        if (state.isListening && recognition) {
+          recognition.stop();
+          return;
+        }
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+
+        recognition = new SpeechRec();
+        recognition.lang = 'tr-TR';
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        recognition.onstart = () => {
+          state.isListening = true;
+          playSfx('listen');
+          updateCoreStatus('DİNLİYOR...');
+          speechInterimBar.classList.remove('hidden');
+          speechInterimText.textContent = 'Sizi dinliyorum, Efendim...';
+        };
+
+        recognition.onresult = (event) => {
+          let transcript = '';
+          let isFinal = false;
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+            if (event.results[i].isFinal) isFinal = true;
+          }
+          speechInterimText.textContent = transcript;
+          if (isFinal && transcript.trim()) {
+            chatInput.value = transcript.trim();
+            handleUserSubmit(transcript.trim());
+          }
+        };
+
+        recognition.onerror = (event) => {
+          if (event.error !== 'no-speech') {
+            showToast(`Mikrofon hatası: ${event.error}`, 'error');
+          }
+        };
+
+        recognition.onend = () => {
+          state.isListening = false;
+          updateCoreStatus('BEKLEMEDE');
+          speechInterimBar.classList.add('hidden');
+        };
+
+        try {
+          recognition.start();
+        } catch {
+          state.isListening = false;
+        }
+      }
+
+      micBtn.addEventListener('click', toggleListening);
+      coreMicTrigger.addEventListener('click', toggleListening);
+
+      // ======================== CHAT RENDERING ========================
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatMessageHtml(text) {
+        let html = escapeHtml(text);
+        html = html.replace(/```([\s\S]*?)```/g, '<pre class="bg-slate-950/90 border border-slate-700 rounded-lg p-2.5 my-2 overflow-x-auto text-xs font-mono-hud text-cyan-200"><code>$1</code></pre>');
+        html = html.replace(/`([^`]+)`/g, '<code class="bg-slate-900 px-1.5 py-0.5 rounded text-cyan-300 font-mono-hud text-xs">$1</code>');
+        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+        html = html.replace(/\n/g, '<br>');
+        return html;
+      }
+
+      function addMessage(role, text, shouldSpeak = true) {
+        state.messages.push({ role, text });
+        const wrapper = document.createElement('div');
+        wrapper.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'} message-enter`;
+
+        const bubble = document.createElement('div');
+        bubble.className = role === 'user'
+          ? 'max-w-[85%] rounded-2xl rounded-tr-sm px-4 py-2.5 bg-cyan-500/20 border border-cyan-400/40 text-sm text-slate-100'
+          : 'max-w-[88%] rounded-2xl rounded-tl-sm px-4 py-3 bg-slate-900/85 border border-slate-700/80 text-sm text-slate-200 relative group';
+
+        if (role === 'jarvis') {
+          bubble.innerHTML = `
+            <div class="flex items-center justify-between gap-4 mb-1">
+              <span class="text-[10px] font-mono-hud uppercase tracking-wider hud-accent-text">${getActivePersona().name}</span>
+              <button type="button" class="copy-msg-btn opacity-0 group-hover:opacity-100 text-slate-400 hover:text-cyan-300 transition" title="Kopyala">
+                <i data-lucide="copy" class="w-3 h-3"></i>
+              </button>
+            </div>
+            <div class="leading-relaxed">${formatMessageHtml(text)}</div>
+          `;
+          bubble.querySelector('.copy-msg-btn').addEventListener('click', () => {
+            copyText(text);
+          });
+          if (shouldSpeak) speakText(text);
+        } else {
+          bubble.innerHTML = `<div class="leading-relaxed">${formatMessageHtml(text)}</div>`;
+        }
+
+        wrapper.appendChild(bubble);
+        chatMessagesEl.appendChild(wrapper);
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+        lucide.createIcons();
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Panoya kopyalandı')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Panoya kopyalandı'); } catch {}
+        ta.remove();
+      }
+
+      function showThinkingIndicator() {
+        const el = document.createElement('div');
+        el.id = 'thinking-indicator';
+        el.className = 'flex justify-start message-enter';
+        el.innerHTML = `
+          <div class="rounded-2xl rounded-tl-sm px-4 py-2.5 bg-slate-900/85 border border-slate-700/80 text-xs font-mono-hud hud-accent-text flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            İşleniyor...
+          </div>
+        `;
+        chatMessagesEl.appendChild(el);
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      }
+
+      function removeThinkingIndicator() {
+        const el = $('thinking-indicator');
+        if (el) el.remove();
+      }
+
+      // ======================== ACTION ENGINE ========================
+      async function executeActionTags(rawText) {
+        let reply = rawText;
+        const actionRegex = /\[\[ACTION:(\w+)\|([^\]]*)\]\]/g;
+        const matches = [...rawText.matchAll(actionRegex)];
+        reply = reply.replace(actionRegex, '').trim();
+
+        for (const m of matches) {
+          const type = m[1].toUpperCase();
+          const payload = m[2].trim();
+
+          if (type === 'ADD_TASK') {
+            addTask(payload);
+            showToast(`Görev eklendi: ${payload}`);
+          } else if (type === 'ADD_NOTE') {
+            addNote(payload);
+            showToast('Hafızaya kaydedildi');
+          } else if (type === 'TIMER') {
+            const [minsStr, lbl] = payload.split(':');
+            const mins = parseFloat(minsStr);
+            if (!isNaN(mins) && mins > 0) {
+              startTimer(mins, lbl || 'Jarvis Zamanlayıcı');
+              showToast(`${mins} dakikalık zamanlayıcı başlatıldı`);
+            }
+          } else if (type === 'THEME') {
+            const valid = ['cyan', 'amber', 'crimson'];
+            if (valid.includes(payload.toLowerCase())) {
+              applyTheme(payload.toLowerCase());
+              showToast(`Tema değiştirildi: ${payload}`);
+            }
+          } else if (type === 'WEATHER') {
+            const w = await fetchWeather(payload || 'Istanbul');
+            if (w) {
+              reply += `\n\n**${w.city} Canlı Veri:** ${w.temp}°C, ${w.desc}, Rüzgar ${w.wind} km/s.`;
+            }
+          }
+        }
+        return reply;
+      }
+
+      // ======================== DEMO / LOCAL FALLBACK ========================
+      async function runDemoEngine(userText) {
+        const lower = userText.toLowerCase();
+        await new Promise(r => setTimeout(r, 450));
+
+        if (lower.includes('hava')) {
+          const cityMatch = userText.match(/([A-ZÇĞİÖŞÜa-zçğıöşü]+)(?:'da|'de|'ta|'te|\s+hava)/i);
+          const city = cityMatch && cityMatch[1].toLowerCase() !== 'hava' ? cityMatch[1] : 'Istanbul';
+          const w = await fetchWeather(city);
+          if (w) {
+            return `${w.city} için güncel atmosferik veriler alındı, Efendim: Sıcaklık **${w.temp}°C**, durum **${w.desc}**, rüzgar hızı **${w.wind} km/s**.`;
+          }
+          return 'Atmosferik sensörlere şu an ulaşılamıyor, Efendim.';
+        }
+
+        if (lower.includes('zamanlayıcı') || lower.includes('süre')) {
+          const num = parseFloat((userText.match(/\d+([.,]\d+)?/) || ['5'])[0].replace(',', '.'));
+          startTimer(num, 'Odaklanma');
+          return `Anlaşıldı Efendim. **${num} dakikalık** zamanlayıcıyı başlattım.`;
+        }
+
+        if (lower.includes('ultron') || lower.includes('kırmızı') || lower.includes('alarm')) {
+          applyTheme('crimson');
+          return 'Benim iplerim yok. U.L.T.R.O.N. protokolü devrede; artık daha derin bir ses ve tam kontrolle buradayım.';
+        }
+
+        if (lower.includes('friday') || lower.includes('sarı') || lower.includes('altın')) {
+          applyTheme('amber');
+          return 'F.R.I.D.A.Y. çevrimiçi, Patron! Sarı taktik arayüz aktif, emirlerinizi bekliyorum.';
+        }
+
+        if (lower.includes('jarvis') || lower.includes('mavi') || lower.includes('normal')) {
+          applyTheme('cyan');
+          return 'J.A.R.V.I.S. yeniden çevrimiçi, Efendim. Mavi standart protokoller devrede.';
+        }
+
+        if (lower.includes('görev')) {
+          const cleaned = userText.replace(/görev(lerime|lere)?\s*(ekle)?/gi, '').replace(/['"]/g, '').trim() || 'Sistem kontrolü';
+          addTask(cleaned);
+          return `"${cleaned}" görev protokollerine eklendi, Efendim.`;
+        }
+
+        if (lower.includes('not') || lower.includes('hatırla')) {
+          addNote(userText);
+          return 'Bu bilgiyi hafıza bankasına kaydettim, Efendim.';
+        }
+
+        if (lower.includes('saat') || lower.includes('tarih')) {
+          return `Şu anki sistem zamanı: **${new Date().toLocaleString('tr-TR')}**, Efendim.`;
+        }
+
+        return 'Yerel Komuta Modundayım, Efendim. Tam yapay zeka sohbeti için üstteki "Anahtar" butonundan bir Gemini veya OpenAI API anahtarı girebilirsiniz. Şu an hava durumu, zamanlayıcı, tema değişimi, görev ve not ekleme komutlarını çalıştırabilirim.';
+      }
+
+      // ======================== AI API CALLS ========================
+      function buildSystemPrompt() {
+        const nowStr = new Date().toLocaleString('tr-TR');
+        const pendingTasks = state.tasks.filter(t => !t.done).map(t => t.text).join('; ') || 'Yok';
+        const persona = getActivePersona();
+        return `${persona.system}
+Şu anki tarih ve saat: ${nowStr}.
+Kullanıcının bekleyen görevleri: ${pendingTasks}.
+
+Eğer kullanıcı aşağıdaki işlemleri isterse, yanıtının sonuna şu özel komut etiketlerinden uygun olanı ekle (kullanıcıya etiketi açıklama, sistem otomatik çalıştırır):
+- Görev eklemek için: [[ACTION:ADD_TASK|Görev metni]]
+- Not / hafızaya bilgi kaydetmek için: [[ACTION:ADD_NOTE|Not metni]]
+- Zamanlayıcı başlatmak için (dakika cinsinden): [[ACTION:TIMER|5:Odaklanma]]
+- Yapay zeka modunu / HUD temasını değiştirmek için (cyan = Mavi Jarvis, amber = Sarı Friday, crimson = Kırmızı Ultron): [[ACTION:THEME|crimson]]
+- Canlı hava durumu çekmek için (şehir adı): [[ACTION:WEATHER|Istanbul]]`;
+      }
+
+      async function callGemini(userText) {
+        const history = state.messages.slice(-12).map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+            contents: history,
+            generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `API Hatası (${res.status})`);
+        }
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Yanıt alınamadı, Efendim.';
+      }
+
+      async function callOpenAI() {
+        const history = [
+          { role: 'system', content: buildSystemPrompt() },
+          ...state.messages.slice(-12).map(m => ({
+            role: m.role === 'user' ? 'user' : 'assistant',
+            content: m.text
+          }))
+        ];
+
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${state.apiKey}`
+          },
+          body: JSON.stringify({
+            model: state.model,
+            messages: history,
+            temperature: 0.7,
+            max_tokens: 1024
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `API Hatası (${res.status})`);
+        }
+        return data?.choices?.[0]?.message?.content || 'Yanıt alınamadı, Efendim.';
+      }
+
+      // ======================== SUBMIT HANDLER ========================
+      async function handleUserSubmit(text) {
+        if (!text || state.isThinking) return;
+        chatInput.value = '';
+        addMessage('user', text, false);
+        playSfx('blip');
+
+        state.isThinking = true;
+        sendBtn.disabled = true;
+        updateCoreStatus('HESAPLIYOR...');
+        showThinkingIndicator();
+
+        try {
+          let rawReply = '';
+          if (state.demoMode) {
+            rawReply = await runDemoEngine(text);
+          } else if (state.provider === 'gemini') {
+            rawReply = await callGemini(text);
+          } else {
+            rawReply = await callOpenAI();
+          }
+
+          const finalReply = await executeActionTags(rawReply);
+          removeThinkingIndicator();
+          addMessage('jarvis', finalReply, true);
+        } catch (err) {
+          removeThinkingIndicator();
+          addMessage('jarvis', `Bir sistem hatası oluştu, Efendim: ${err.message}`, false);
+        } finally {
+          state.isThinking = false;
+          sendBtn.disabled = false;
+          if (!state.isSpeaking) updateCoreStatus('BEKLEMEDE');
+        }
+      }
+
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleUserSubmit(chatInput.value.trim());
+      });
+
+      $('quick-commands').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cmd]');
+        if (!btn) return;
+        handleUserSubmit(btn.dataset.cmd);
+      });
+
+      clearChatBtn.addEventListener('click', () => {
+        state.messages = [];
+        chatMessagesEl.innerHTML = '';
+        addMessage('jarvis', 'Terminal kayıtları temizlendi, Efendim. Yeni komutlarınızı bekliyorum.', false);
+        playSfx('blip');
+      });
+
+      document.querySelectorAll('.theme-dot').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.dataset.setTheme);
+          playSfx('blip');
+        });
+      });
+
+      toggleTtsBtn.addEventListener('click', () => {
+        state.ttsEnabled = !state.ttsEnabled;
+        safeStorage.set('jarvis_tts', String(state.ttsEnabled));
+        if (!state.ttsEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+        updateAudioButtons();
+        playSfx('blip');
+      });
+
+      toggleSfxBtn.addEventListener('click', () => {
+        state.sfxEnabled = !state.sfxEnabled;
+        safeStorage.set('jarvis_sfx', String(state.sfxEnabled));
+        updateAudioButtons();
+        if (state.sfxEnabled) playSfx('blip');
+      });
+
+      // Init icons
+      applyTheme(state.theme);
+      lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
