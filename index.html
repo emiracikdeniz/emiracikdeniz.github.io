@@ -154,6 +154,11 @@
           <span>🎲</span> Rastgele
         </button>
 
+        <button onclick="openOnlineModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-indigo-600 hover:from-rose-400 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-rose-500/25 transition active:scale-95">
+          <span>🌐</span> <span class="hidden sm:inline">Online Kapışma</span>
+          <span id="onlineHeaderDot" class="hidden w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+        </button>
+
         <button id="soundToggleBtn" onclick="toggleSound()" title="Sesi Aç/Kapat" class="p-2.5 rounded-xl glass-light hover:bg-white/10 transition-colors text-slate-200 flex items-center">
           <svg id="soundIconOn" class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
@@ -373,6 +378,65 @@
       <h3 class="font-display font-bold text-lg text-white mb-1">Piyon Terfisi!</h3>
       <p class="text-xs text-slate-300 mb-4">Hangi taşa terfi ettirmek istersin?</p>
       <div id="promoChoices" class="grid grid-cols-4 gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Online Kapışma Modalı (Oda Kur / Koda Katıl) -->
+  <div id="onlineModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-6 max-w-md w-full fade-in border border-indigo-500/40 relative">
+      <button onclick="closeOnlineModal()" class="absolute top-4 right-4 p-1.5 rounded-lg glass-light hover:bg-white/10 text-slate-300 text-xs">✕</button>
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-indigo-600 flex items-center justify-center text-xl shadow">🌐</div>
+        <div>
+          <h3 class="font-display font-extrabold text-lg text-white">Online Kapışma</h3>
+          <p class="text-xs text-slate-400">Arkadaşınla canlı 1v1 oyna</p>
+        </div>
+      </div>
+
+      <div id="onlineLobbyView">
+        <div class="mb-4">
+          <label class="block text-xs font-semibold text-slate-300 mb-2">Oyun Seç</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectOnlineGame('chess')" data-og="chess" class="og-btn py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white border border-indigo-400 transition">♟️ Satranç</button>
+            <button type="button" onclick="selectOnlineGame('checkers')" data-og="checkers" class="og-btn py-2.5 rounded-xl text-xs font-bold glass-light text-slate-300 hover:text-white border border-white/10 transition">🔴 Dama</button>
+            <button type="button" onclick="selectOnlineGame('connect4')" data-og="connect4" class="og-btn py-2.5 rounded-xl text-xs font-bold glass-light text-slate-300 hover:text-white border border-white/10 transition">🔵 4'lü Bağla</button>
+          </div>
+        </div>
+
+        <button onclick="createOnlineRoom()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-sm shadow-lg transition mb-5">
+          + Oda Kur (4 Haneli Kod Al)
+        </button>
+
+        <div class="border-t border-white/10 pt-4">
+          <label class="block text-xs font-semibold text-slate-300 mb-2">Arkadaşının Odasına Katıl</label>
+          <div class="flex gap-2">
+            <input id="joinCodeInput" maxlength="4" placeholder="Örn: 4829" class="flex-1 px-4 py-2.5 rounded-xl glass-light text-white text-center font-display font-extrabold tracking-[0.25em] text-lg placeholder:tracking-normal placeholder:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button onclick="joinOnlineRoom()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">Katıl</button>
+          </div>
+        </div>
+        <p id="onlineErrorMsg" class="hidden text-xs text-rose-400 font-semibold mt-3 text-center"></p>
+      </div>
+
+      <div id="onlineActiveView" class="hidden text-center">
+        <div class="glass-light rounded-2xl p-4 mb-4 border border-emerald-500/30">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Oda Kodu</div>
+          <div class="flex items-center justify-center gap-3">
+            <span id="onlineRoomCodeText" class="font-display font-extrabold text-4xl tracking-[0.25em] text-emerald-300">----</span>
+            <button onclick="copyRoomCode()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition">📋 Kopyala</button>
+          </div>
+          <div id="copyCodeToast" class="hidden text-[11px] text-emerald-400 font-semibold mt-1">Kod kopyalandı!</div>
+        </div>
+
+        <div class="flex items-center justify-center gap-2 mb-4">
+          <span id="onlineStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="onlineStatusLabel" class="text-sm font-bold text-white">Rakip bekleniyor...</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="closeOnlineModal()" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Oyuna Dön</button>
+          <button onclick="disconnectOnlineRoom()" class="py-2.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white text-xs font-bold transition">Bağlantıyı Kes</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2273,6 +2337,239 @@
       initC4();
       renderCatalog();
     });
+  </script>
+
+  <!-- GERÇEK ZAMANLI ONLİNE KAPIŞMA (FIRESTORE) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'sadeceoynayacan-app';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    let db = null, auth = null, user = null;
+    let onlineSelectedGame = 'chess';
+    window.onlineRoom = { active: false, code: null, role: null, game: null, oppJoined: false };
+    let roomUnsub = null;
+    let lastAppliedMoveTs = 0;
+
+    async function ensureAuth() {
+      if (!firebaseConfig) {
+        showOnlineError('Online bağlantı yapılandırması bulunamadı.');
+        return false;
+      }
+      if (!db) {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+      }
+      if (!user) {
+        try {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          user = auth.currentUser;
+        } catch (err) {
+          showOnlineError('Kimlik doğrulama hatası: ' + err.message);
+          return false;
+        }
+      }
+      return !!user;
+    }
+
+    function showOnlineError(msg) {
+      const el = document.getElementById('onlineErrorMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function clearOnlineError() {
+      const el = document.getElementById('onlineErrorMsg');
+      if (el) el.classList.add('hidden');
+    }
+
+    window.openOnlineModal = function () {
+      clearOnlineError();
+      document.getElementById('onlineModal').classList.remove('hidden');
+      const isActive = window.onlineRoom.active;
+      document.getElementById('onlineLobbyView').classList.toggle('hidden', isActive);
+      document.getElementById('onlineActiveView').classList.toggle('hidden', !isActive);
+    };
+
+    window.closeOnlineModal = function () {
+      document.getElementById('onlineModal').classList.add('hidden');
+    };
+
+    window.selectOnlineGame = function (game) {
+      onlineSelectedGame = game;
+      document.querySelectorAll('.og-btn').forEach(btn => {
+        if (btn.dataset.og === game) {
+          btn.className = 'og-btn py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white border border-indigo-400 transition';
+        } else {
+          btn.className = 'og-btn py-2.5 rounded-xl text-xs font-bold glass-light text-slate-300 hover:text-white border border-white/10 transition';
+        }
+      });
+    };
+
+    window.copyRoomCode = function () {
+      const code = window.onlineRoom.code;
+      if (!code) return;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      const toast = document.getElementById('copyCodeToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 1800);
+    };
+
+    function roomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+    }
+
+    function updateOnlineTurnBanner(data) {
+      const dot = document.getElementById('onlineStatusDot');
+      const label = document.getElementById('onlineStatusLabel');
+      const headerDot = document.getElementById('onlineHeaderDot');
+      if (headerDot) headerDot.classList.remove('hidden');
+
+      if (!data.guestId) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+        label.textContent = 'Rakip bekleniyor...';
+        if (window.currentGame === data.game && typeof setStatus === 'function') {
+          setStatus(`Oda #${data.code} • Rakip bekleniyor...`, 'amber', 'ONLINE');
+        }
+        return;
+      }
+
+      const myTurn = data.turn === window.onlineRoom.role;
+      dot.className = myTurn ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'w-2.5 h-2.5 rounded-full bg-rose-400 animate-pulse';
+      label.textContent = myTurn ? 'Senin sıran!' : 'Rakibin sırası...';
+      if (window.currentGame === data.game && typeof setStatus === 'function') {
+        setStatus(myTurn ? `Oda #${data.code} • Senin sıran` : `Oda #${data.code} • Rakibin sırası`, myTurn ? 'emerald' : 'amber', 'ONLINE');
+      }
+    }
+
+    function subscribeRoom(code) {
+      if (roomUnsub) roomUnsub();
+      roomUnsub = onSnapshot(roomDocRef(code), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        window.onlineRoom.oppJoined = !!data.guestId;
+        updateOnlineTurnBanner(data);
+
+        if (data.lastMove && data.lastMove.ts > lastAppliedMoveTs && data.lastMove.by !== window.onlineRoom.role) {
+          lastAppliedMoveTs = data.lastMove.ts;
+          if (data.game === 'connect4' && typeof c4Board !== 'undefined') {
+            const col = data.lastMove.col;
+            const r = c4DropRow(c4Board, col);
+            if (r !== -1) {
+              c4Board[r][col] = data.lastMove.by === 'host' ? 'r' : 'y';
+              playSound('drop');
+              checkC4End(c4Board[r][col]);
+              renderC4();
+            }
+          }
+        }
+      }, (err) => {
+        showOnlineError('Bağlantı hatası: ' + err.message);
+      });
+    }
+
+    window.createOnlineRoom = async function () {
+      clearOnlineError();
+      const ok = await ensureAuth();
+      if (!ok) return;
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      const payload = {
+        code,
+        game: onlineSelectedGame,
+        hostId: user.uid,
+        guestId: null,
+        turn: 'host',
+        lastMove: null,
+        createdAt: Date.now()
+      };
+      try {
+        await setDoc(roomDocRef(code), payload);
+        window.onlineRoom = { active: true, code, role: 'host', game: onlineSelectedGame, oppJoined: false };
+        lastAppliedMoveTs = 0;
+        document.getElementById('onlineRoomCodeText').textContent = code;
+        document.getElementById('onlineLobbyView').classList.add('hidden');
+        document.getElementById('onlineActiveView').classList.remove('hidden');
+        openGameById(onlineSelectedGame);
+        subscribeRoom(code);
+      } catch (err) {
+        showOnlineError('Oda kurulamadı: ' + err.message);
+      }
+    };
+
+    window.joinOnlineRoom = async function () {
+      clearOnlineError();
+      const code = document.getElementById('joinCodeInput').value.trim();
+      if (!/^\d{4}$/.test(code)) {
+        showOnlineError('Lütfen geçerli 4 haneli bir oda kodu gir.');
+        return;
+      }
+      const ok = await ensureAuth();
+      if (!ok) return;
+      try {
+        const ref = roomDocRef(code);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          showOnlineError('Bu kodla bir oda bulunamadı.');
+          return;
+        }
+        const data = snap.data();
+        if (data.guestId && data.guestId !== user.uid && data.hostId !== user.uid) {
+          showOnlineError('Bu oda dolu.');
+          return;
+        }
+        const role = data.hostId === user.uid ? 'host' : 'guest';
+        if (role === 'guest') {
+          await updateDoc(ref, { guestId: user.uid });
+        }
+        window.onlineRoom = { active: true, code, role, game: data.game, oppJoined: true };
+        lastAppliedMoveTs = data.lastMove?.ts || 0;
+        document.getElementById('onlineRoomCodeText').textContent = code;
+        document.getElementById('onlineLobbyView').classList.add('hidden');
+        document.getElementById('onlineActiveView').classList.remove('hidden');
+        openGameById(data.game);
+        subscribeRoom(code);
+      } catch (err) {
+        showOnlineError('Odaya katılınamadı: ' + err.message);
+      }
+    };
+
+    window.disconnectOnlineRoom = function () {
+      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      window.onlineRoom = { active: false, code: null, role: null, game: null, oppJoined: false };
+      document.getElementById('onlineHeaderDot').classList.add('hidden');
+      document.getElementById('onlineActiveView').classList.add('hidden');
+      document.getElementById('onlineLobbyView').classList.remove('hidden');
+      closeOnlineModal();
+    };
+
+    window.sendOnlineMove = async function (moveData) {
+      if (!window.onlineRoom.active || !db || !user) return;
+      const nextTurn = window.onlineRoom.role === 'host' ? 'guest' : 'host';
+      const ts = Date.now();
+      lastAppliedMoveTs = ts;
+      try {
+        await updateDoc(roomDocRef(window.onlineRoom.code), {
+          turn: nextTurn,
+          lastMove: { ...moveData, by: window.onlineRoom.role, ts }
+        });
+      } catch (err) {
+        console.error('Online hamle gönderilemedi:', err);
+      }
+    };
   </script>
 </body>
 </html>
