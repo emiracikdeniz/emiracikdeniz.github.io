@@ -1,669 +1,1078 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Voxel Sandbox 3D - Blok Dünyası</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- Three.js CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>trefanya</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"/>
     <style>
-        body {
+        * {
             margin: 0;
-            overflow: hidden;
-            font-family: 'Inter', sans-serif;
-            background-color: #87CEEB;
-            user-select: none;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-        canvas {
-            display: block;
-            width: 100vw;
-            height: 100vh;
+        body {
+            background: #0b0e1a;
+            color: #e0f2fe;
+            min-height: 100vh;
+            overflow-x: hidden;
         }
-        /* Nişangah (Crosshair) */
-        #crosshair {
+        /* Animated Background */
+        #bg-canvas {
             position: fixed;
-            top: 50%;
-            left: 50%;
-            width: 20px;
-            height: 20px;
-            transform: translate(-50%, -50%);
-            pointer-events: none;
-            z-index: 10;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: #0b0e1a;
         }
-        #crosshair::before, #crosshair::after {
-            content: '';
+        .neon-glow {
+            text-shadow: 0 0 10px #0f0, 0 0 20px #0f0, 0 0 40px #0f0;
+        }
+        .neon-blue {
+            text-shadow: 0 0 10px #00d4ff, 0 0 20px #00d4ff;
+        }
+
+        /* Ticker */
+        #ticker {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: #ff1493;
+            color: #fff;
+            padding: 6px 0;
+            z-index: 9999;
+            overflow: hidden;
+            white-space: nowrap;
+            box-shadow: 0 0 20px #ff1493;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        #ticker span {
+            display: inline-block;
+            padding-left: 100%;
+            animation: ticker-scroll 25s linear infinite;
+        }
+        @keyframes ticker-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-200%); }
+        }
+
+        /* Login Screen */
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #0b0e1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            flex-direction: column;
+        }
+        #login-screen h1 {
+            font-size: 4rem;
+            color: #0f0;
+            text-shadow: 0 0 30px #0f0;
+            margin-bottom: 30px;
+            letter-spacing: 5px;
+        }
+        #login-screen input {
+            padding: 12px 20px;
+            margin: 8px;
+            border: 2px solid #0f0;
+            border-radius: 30px;
+            background: transparent;
+            color: #0f0;
+            font-size: 1.1rem;
+            width: 280px;
+            outline: none;
+            transition: 0.3s;
+        }
+        #login-screen input:focus {
+            box-shadow: 0 0 20px #0f0;
+        }
+        #login-screen button {
+            padding: 12px 40px;
+            border: none;
+            border-radius: 30px;
+            background: #0f0;
+            color: #0b0e1a;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+        #login-screen button:hover {
+            box-shadow: 0 0 30px #0f0;
+            transform: scale(1.05);
+        }
+        #login-error {
+            color: #ff4444;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        /* Main App */
+        #app {
+            display: none;
+            padding: 60px 20px 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 10px 0;
+            border-bottom: 2px solid #0f0;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            color: #0f0;
+            font-size: 2.5rem;
+            text-shadow: 0 0 20px #0f0;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .user-info span {
+            color: #00d4ff;
+            font-weight: bold;
+        }
+        .user-info button {
+            background: #ff1493;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 20px;
+            color: #fff;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .user-info button:hover {
+            opacity: 0.8;
+        }
+
+        /* Admin Panel */
+        #admin-panel {
+            background: rgba(0, 255, 0, 0.05);
+            border: 1px solid #0f0;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: none;
+        }
+        #admin-panel h3 {
+            color: #ff1493;
+            margin-bottom: 15px;
+        }
+        .admin-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .admin-grid input, .admin-grid textarea, .admin-grid select {
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #0f0;
+            background: #111;
+            color: #e0f2fe;
+            flex: 1 1 200px;
+        }
+        .admin-grid button {
+            background: #0f0;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .admin-grid button:hover {
+            box-shadow: 0 0 20px #0f0;
+        }
+
+        /* Posts */
+        #posts {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            margin-top: 20px;
+        }
+        .post {
+            background: rgba(0, 255, 0, 0.03);
+            border-left: 4px solid #0f0;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.1);
+        }
+        .post h2 {
+            color: #0f0;
+            font-size: 1.6rem;
+        }
+        .post-meta {
+            color: #00d4ff;
+            font-size: 0.85rem;
+            margin: 5px 0 12px;
+        }
+        .post-body {
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+        .post-actions {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .post-actions button {
+            background: transparent;
+            border: none;
+            color: #0f0;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: 0.2s;
+        }
+        .post-actions button:hover {
+            text-shadow: 0 0 15px #0f0;
+            transform: scale(1.1);
+        }
+        .post-actions .like-btn.liked {
+            color: #ff1493;
+        }
+        .comment-section {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+        .comment-section input {
+            padding: 8px 12px;
+            border-radius: 20px;
+            border: 1px solid #0f0;
+            background: #111;
+            color: #e0f2fe;
+            width: 70%;
+            margin-right: 10px;
+        }
+        .comment-section button {
+            background: #00d4ff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #000;
+            cursor: pointer;
+        }
+        .comment-list {
+            margin-top: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .comment-item {
+            border-bottom: 1px solid #333;
+            padding: 6px 0;
+            font-size: 0.9rem;
+        }
+        .comment-item strong {
+            color: #00d4ff;
+        }
+
+        /* Poll */
+        #poll-section {
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid #00d4ff;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        #poll-section h3 {
+            color: #00d4ff;
+        }
+        .poll-option {
+            display: block;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+        .poll-option input {
+            margin-right: 10px;
+        }
+        #poll-result {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #0f0;
+        }
+
+        /* AI Assistant */
+        #ai-assistant {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 999;
+        }
+        #ai-toggle {
+            background: #0f0;
+            border: none;
+            border-radius: 50%;
+            width: 65px;
+            height: 65px;
+            font-size: 2rem;
+            color: #000;
+            cursor: pointer;
+            box-shadow: 0 0 30px #0f0;
+            transition: 0.3s;
+        }
+        #ai-toggle:hover {
+            transform: scale(1.1);
+        }
+        #ai-box {
+            display: none;
+            background: #111;
+            border: 2px solid #0f0;
+            border-radius: 16px;
+            padding: 15px;
+            width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
             position: absolute;
-            background: rgba(255, 255, 255, 0.85);
-            box-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
+            bottom: 80px;
+            right: 0;
+            box-shadow: 0 0 40px rgba(0, 255, 0, 0.3);
         }
-        #crosshair::before {
-            top: 9px;
-            left: 2px;
-            width: 16px;
-            height: 2px;
+        #ai-box .ai-msg {
+            margin: 5px 0;
+            padding: 8px;
+            border-radius: 10px;
+            background: #1a1f2e;
         }
-        #crosshair::after {
-            top: 2px;
-            left: 9px;
-            width: 2px;
-            height: 16px;
+        #ai-box .ai-msg.user {
+            background: #0f0;
+            color: #000;
+            text-align: right;
         }
-        /* Hotbar Slotları */
-        .hotbar-slot {
-            transition: transform 0.1s ease, border-color 0.1s ease;
+        #ai-box input {
+            width: 100%;
+            padding: 8px;
+            border-radius: 20px;
+            border: 1px solid #0f0;
+            background: #0b0e1a;
+            color: #e0f2fe;
+            margin-top: 8px;
         }
-        .hotbar-slot.active {
-            transform: scale(1.12);
-            border-color: #ffffff !important;
-            box-shadow: 0 0 12px rgba(255, 255, 255, 0.7);
-            z-index: 2;
+        #ai-box .voice-btn {
+            background: #00d4ff;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 5px;
         }
-        .texture-preview {
-            image-rendering: pixelated;
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            background: #ff1493;
+            color: #fff;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin: 3px;
         }
+        .badge-earned {
+            background: #0f0;
+            color: #000;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            #login-screen h1 { font-size: 2.5rem; }
+            header h1 { font-size: 1.8rem; }
+            .admin-grid input, .admin-grid textarea { flex: 1 1 100%; }
+            #ai-box { width: 260px; right: -20px; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0b0e1a; }
+        ::-webkit-scrollbar-thumb { background: #0f0; border-radius: 10px; }
     </style>
 </head>
-<body class="bg-sky-400">
+<body>
 
-    <!-- 3D Oyun Alanı -->
-    <div id="game-container"></div>
+    <!-- Ticker -->
+    <div id="ticker"><span id="ticker-text">✨ Hoş geldiniz trefanya'ya! Neon pembe haber şeridi ✨</span></div>
 
-    <!-- Nişangah -->
-    <div id="crosshair" class="hidden"></div>
+    <!-- Background Canvas -->
+    <canvas id="bg-canvas"></canvas>
 
-    <!-- Başlangıç / Duraklatma Ekranı (Overlay) -->
-    <div id="blocker" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity duration-200">
-        <div id="instructions" class="bg-slate-900/90 border border-slate-700 text-white p-8 rounded-2xl shadow-2xl max-w-md w-full mx-4 text-center cursor-pointer hover:border-emerald-400 transition-colors">
-            <h1 class="text-3xl font-bold text-emerald-400 mb-2">Blok Dünyası 3D</h1>
-            <p class="text-slate-300 text-sm mb-6">Tarayıcı Tabanlı Voxel Sandbox Oyunu</p>
-            
-            <div class="bg-slate-800/80 rounded-xl p-4 mb-6 text-left text-sm space-y-2 border border-slate-700/50">
-                <div class="flex justify-between"><span class="text-slate-400">Hareket:</span> <span class="font-semibold text-white">W, A, S, D</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">Zıplama:</span> <span class="font-semibold text-white">Boşluk (Space)</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">Etrafa Bakma:</span> <span class="font-semibold text-white">Fare</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">Blok Kırma:</span> <span class="font-semibold text-rose-400">Sol Tık</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">Blok Koyma:</span> <span class="font-semibold text-emerald-400">Sağ Tık</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">Blok Seçimi:</span> <span class="font-semibold text-amber-400">1-5 veya Fare Tekerleği</span></div>
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <h1>trefanya</h1>
+        <input type="text" id="login-user" placeholder="Kullanıcı Adı" />
+        <input type="password" id="login-pass" placeholder="Şifre" />
+        <button id="login-btn">Giriş Yap</button>
+        <button id="register-btn" style="background:#00d4ff; margin-top:5px;">Kayıt Ol</button>
+        <div id="login-error"></div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app">
+
+        <header>
+            <h1>trefanya</h1>
+            <div class="user-info">
+                <span id="current-user">Misafir</span>
+                <span id="badge-display"></span>
+                <button id="logout-btn">Çıkış</button>
             </div>
+        </header>
 
-            <div class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 px-6 rounded-xl shadow-lg text-lg transition-transform active:scale-95">
-                Oynamak için Tıkla
+        <!-- Admin Panel -->
+        <div id="admin-panel">
+            <h3>👑 Admin Paneli</h3>
+            <div class="admin-grid">
+                <input type="text" id="post-title" placeholder="Başlık" />
+                <textarea id="post-content" placeholder="İçerik" rows="2"></textarea>
+                <input type="file" id="post-file" />
+                <button id="add-post-btn">➕ Gönderi Ekle</button>
+                <input type="text" id="ticker-input" placeholder="Yeni şerit metni" />
+                <button id="update-ticker-btn">🔄 Şerit Güncelle</button>
+                <select id="week-user-select"><option value="">Haftanın Üyesi Seç</option></select>
+                <button id="set-week-user-btn">⭐ Seç</button>
+                <div style="flex:1 1 100%;">
+                    <input type="text" id="poll-question" placeholder="Anket sorusu" />
+                    <input type="text" id="poll-options" placeholder="Seçenekler (virgülle)" />
+                    <button id="create-poll-btn">📊 Anket Oluştur</button>
+                </div>
             </div>
-            <p class="text-xs text-slate-500 mt-4">Çıkmak ve imleci serbest bırakmak için <strong>ESC</strong> tuşuna basın.</p>
         </div>
-    </div>
 
-    <!-- Üst Bilgi (Seçili Blok ve FPS/Konum) -->
-    <div id="hud-top" class="fixed top-4 left-4 text-white text-xs bg-slate-900/60 backdrop-blur-md px-3 py-2 rounded-lg border border-white/10 pointer-events-none hidden">
-        <div>Seçili: <span id="selected-block-name" class="font-bold text-emerald-300">Çim</span></div>
-        <div class="text-slate-300 mt-0.5">Konum: <span id="player-coords">0, 0, 0</span></div>
-    </div>
+        <!-- Poll -->
+        <div id="poll-section">
+            <h3 id="poll-question-display">Anket yok</h3>
+            <div id="poll-options-container"></div>
+            <div id="poll-result"></div>
+        </div>
 
-    <!-- Alt Araç Çubuğu (Hotbar) -->
-    <div id="hotbar" class="fixed bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-slate-900/75 backdrop-blur-md p-2 rounded-2xl border border-white/15 shadow-2xl hidden z-20">
-        <!-- Slotlar JavaScript ile doldurulacak -->
+        <!-- Posts -->
+        <div id="posts"></div>
+
+        <!-- AI Assistant -->
+        <div id="ai-assistant">
+            <button id="ai-toggle">🤖</button>
+            <div id="ai-box">
+                <div id="ai-messages"><div class="ai-msg">Merhaba, ben Niko! Nasıl yardımcı olabilirim?</div></div>
+                <input type="text" id="ai-input" placeholder="Mesaj yaz..." />
+                <button class="voice-btn" id="ai-voice-btn">🎤</button>
+            </div>
+        </div>
+
     </div>
 
     <script>
-        /**
-         * PROSEDÜREL DOKU (TEXTURE) ÜRETİCİ
-         * Harici resim yüklemeden HTML5 Canvas ile piksel art blok dokuları oluşturur.
-         */
-        function createPixelTexture(drawFn) {
-            const size = 16;
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            drawFn(ctx, size);
-
-            const texture = new THREE.CanvasTexture(canvas);
-            texture.magFilter = THREE.NearestFilter; // Keskin piksel görünümü
-            texture.minFilter = THREE.NearestFilter;
-            return { texture, dataUrl: canvas.toDataURL() };
-        }
-
-        // Rastgele piksel gürültüsü yardımcı fonksiyonu
-        function addNoise(ctx, size, baseColor, variations, density = 0.6) {
-            ctx.fillStyle = baseColor;
-            ctx.fillRect(0, 0, size, size);
-            for (let y = 0; y < size; y++) {
-                for (let x = 0; x < size; x++) {
-                    if (Math.random() < density) {
-                        ctx.fillStyle = variations[Math.floor(Math.random() * variations.length)];
-                        ctx.fillRect(x, y, 1, 1);
-                    }
-                }
-            }
-        }
-
-        // Blok dokularını oluştur
-        const texGrassTop = createPixelTexture((ctx, s) => {
-            addNoise(ctx, s, '#4c9e36', ['#3d8529', '#5cb842', '#459130', '#63c449'], 0.7);
-        });
-
-        const texDirt = createPixelTexture((ctx, s) => {
-            addNoise(ctx, s, '#7a5230', ['#634022', '#8c603a', '#57361a', '#6e492a'], 0.7);
-        });
-
-        const texGrassSide = createPixelTexture((ctx, s) => {
-            // Alt kısım toprak
-            addNoise(ctx, s, '#7a5230', ['#634022', '#8c603a', '#57361a'], 0.7);
-            // Üst kısım çim sınırı
-            for (let x = 0; x < s; x++) {
-                const depth = 3 + Math.floor(Math.random() * 3);
-                for (let y = 0; y < depth; y++) {
-                    ctx.fillStyle = (Math.random() > 0.3) ? '#4c9e36' : '#3d8529';
-                    ctx.fillRect(x, y, 1, 1);
-                }
-            }
-        });
-
-        const texStone = createPixelTexture((ctx, s) => {
-            addNoise(ctx, s, '#7d7d7d', ['#666666', '#949494', '#595959', '#8a8a8a'], 0.8);
-        });
-
-        const texWoodSide = createPixelTexture((ctx, s) => {
-            addNoise(ctx, s, '#5c3c24', ['#4a2f1b', '#6e4a2e', '#3d2514'], 0.5);
-            // Dikey ağaç kabuğu çizgileri
-            for (let x = 0; x < s; x += 2) {
-                ctx.fillStyle = Math.random() > 0.5 ? '#3d2514' : '#4a2f1b';
-                for (let y = 0; y < s; y++) {
-                    if (Math.random() > 0.2) ctx.fillRect(x, y, 1, 1);
-                }
-            }
-        });
-
-        const texWoodTop = createPixelTexture((ctx, s) => {
-            ctx.fillStyle = '#9c7248';
-            ctx.fillRect(0, 0, s, s);
-            ctx.fillStyle = '#5c3c24';
-            ctx.fillRect(0, 0, s, 1); ctx.fillRect(0, s-1, s, 1);
-            ctx.fillRect(0, 0, 1, s); ctx.fillRect(s-1, 0, 1, s);
-            ctx.strokeStyle = '#7a5230';
-            ctx.strokeRect(3, 3, s-6, s-6);
-            ctx.strokeRect(6, 6, s-12, s-12);
-        });
-
-        const texLeaves = createPixelTexture((ctx, s) => {
-            addNoise(ctx, s, '#2e7d32', ['#1b5e20', '#388e3c', '#4caf50', '#256628'], 0.85);
-            // Hafif derinlik / koyu yaprak aralıkları
-            for (let i = 0; i < 18; i++) {
-                ctx.fillStyle = '#144217';
-                ctx.fillRect(Math.floor(Math.random() * s), Math.floor(Math.random() * s), 1, 1);
-            }
-        });
-
-        // Blok Tipleri ve Materyalleri
-        const BLOCK_TYPES = [
-            {
-                id: 1,
-                name: 'Çim',
-                preview: texGrassSide.dataUrl,
-                material: [
-                    new THREE.MeshLambertMaterial({ map: texGrassSide.texture }), // sağ
-                    new THREE.MeshLambertMaterial({ map: texGrassSide.texture }), // sol
-                    new THREE.MeshLambertMaterial({ map: texGrassTop.texture }),  // üst
-                    new THREE.MeshLambertMaterial({ map: texDirt.texture }),      // alt
-                    new THREE.MeshLambertMaterial({ map: texGrassSide.texture }), // ön
-                    new THREE.MeshLambertMaterial({ map: texGrassSide.texture })  // arka
-                ]
+        // ------------------------------------------------------------------
+        // DATA LAYER (LocalStorage as "database")
+        // ------------------------------------------------------------------
+        const DB = {
+            get(key, def) {
+                try { return JSON.parse(localStorage.getItem('trefanya_'+key)) || def; } catch { return def; }
             },
-            {
-                id: 2,
-                name: 'Toprak',
-                preview: texDirt.dataUrl,
-                material: new THREE.MeshLambertMaterial({ map: texDirt.texture })
-            },
-            {
-                id: 3,
-                name: 'Taş',
-                preview: texStone.dataUrl,
-                material: new THREE.MeshLambertMaterial({ map: texStone.texture })
-            },
-            {
-                id: 4,
-                name: 'Odun',
-                preview: texWoodSide.dataUrl,
-                material: [
-                    new THREE.MeshLambertMaterial({ map: texWoodSide.texture }),
-                    new THREE.MeshLambertMaterial({ map: texWoodSide.texture }),
-                    new THREE.MeshLambertMaterial({ map: texWoodTop.texture }),
-                    new THREE.MeshLambertMaterial({ map: texWoodTop.texture }),
-                    new THREE.MeshLambertMaterial({ map: texWoodSide.texture }),
-                    new THREE.MeshLambertMaterial({ map: texWoodSide.texture })
-                ]
-            },
-            {
-                id: 5,
-                name: 'Yaprak',
-                preview: texLeaves.dataUrl,
-                material: new THREE.MeshLambertMaterial({ map: texLeaves.texture })
+            set(key, val) {
+                localStorage.setItem('trefanya_'+key, JSON.stringify(val));
             }
-        ];
-
-        /**
-         * SAHNE, KAMERA VE RENDERER KURULUMU
-         */
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x87ceeb);
-        scene.fog = new THREE.Fog(0x87ceeb, 20, 65);
-
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        document.getElementById('game-container').appendChild(renderer.domElement);
-
-        // Işıklandırma
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
-        scene.add(ambientLight);
-
-        const dirLight = new THREE.DirectionalLight(0xffffff, 0.7);
-        dirLight.position.set(30, 50, 20);
-        scene.add(dirLight);
-
-        // Ortak Küp Geometrisi
-        const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
-
-        // Dünya Verisi (Hızlı erişim için Map)
-        const blocks = new Map(); // key: "x,y,z", value: Mesh
-        const blockMeshes = [];   // Raycasting için dizi
-
-        function getBlockKey(x, y, z) {
-            return `${x},${y},${z}`;
-        }
-
-        function addBlock(x, y, z, typeId) {
-            const key = getBlockKey(x, y, z);
-            if (blocks.has(key)) return null;
-
-            const blockType = BLOCK_TYPES.find(b => b.id === typeId) || BLOCK_TYPES[0];
-            const mesh = new THREE.Mesh(boxGeometry, blockType.material);
-            mesh.position.set(x, y, z);
-            mesh.userData = { x, y, z, typeId };
-
-            scene.add(mesh);
-            blocks.set(key, mesh);
-            blockMeshes.push(mesh);
-            return mesh;
-        }
-
-        function removeBlock(mesh) {
-            if (!mesh) return;
-            const { x, y, z } = mesh.userData;
-            const key = getBlockKey(x, y, z);
-            if (blocks.has(key)) {
-                scene.remove(mesh);
-                blocks.delete(key);
-                const idx = blockMeshes.indexOf(mesh);
-                if (idx > -1) blockMeshes.splice(idx, 1);
-            }
-        }
-
-        /**
-         * PROSEDÜREL DÜNYA VE AĞAÇ OLUŞTURMA
-         */
-        function generateWorld() {
-            const worldSize = 18; // -18 ile +18 arası (37x37 alan)
-
-            for (let x = -worldSize; x <= worldSize; x++) {
-                for (let z = -worldSize; z <= worldSize; z++) {
-                    // Hafif engebeli arazi yüksekliği
-                    const h = Math.round(
-                        Math.sin(x * 0.18) * Math.cos(z * 0.18) * 1.8 +
-                        Math.sin((x + z) * 0.1) * 0.8
-                    );
-
-                    // En üst katman Çim
-                    addBlock(x, h, z, 1);
-                    // Alt katmanlar Toprak ve Taş
-                    addBlock(x, h - 1, z, 2);
-                    addBlock(x, h - 2, z, 3);
-
-                    // Rastgele ağaç ekle (merkezdeki başlangıç alanından uzak)
-                    if (Math.abs(x) > 3 && Math.abs(z) > 3 && Math.random() < 0.025) {
-                        createTree(x, h + 1, z);
-                    }
-                }
-            }
-        }
-
-        function createTree(x, y, z) {
-            const trunkHeight = 3 + Math.floor(Math.random() * 2);
-            // Gövde
-            for (let i = 0; i < trunkHeight; i++) {
-                addBlock(x, y + i, z, 4);
-            }
-            // Yapraklar
-            const leafStart = y + trunkHeight - 1;
-            for (let lx = -2; lx <= 2; lx++) {
-                for (let lz = -2; lz <= 2; lz++) {
-                    for (let ly = 0; ly <= 2; ly++) {
-                        if (Math.abs(lx) === 2 && Math.abs(lz) === 2 && ly > 0) continue;
-                        if (ly === 2 && (Math.abs(lx) > 1 || Math.abs(lz) > 1)) continue;
-                        addBlock(x + lx, leafStart + ly, z + lz, 5);
-                    }
-                }
-            }
-        }
-
-        generateWorld();
-
-        // Seçili Bloğu Vurgulayan Tel Çerçeve (Highlight Box)
-        const highlightGeo = new THREE.BoxGeometry(1.02, 1.02, 1.02);
-        const highlightMat = new THREE.MeshBasicMaterial({
-            color: 0x000000,
-            wireframe: true,
-            transparent: true,
-            opacity: 0.45
-        });
-        const highlightBox = new THREE.Mesh(highlightGeo, highlightMat);
-        highlightBox.visible = false;
-        scene.add(highlightBox);
-
-        /**
-         * OYUNCU KONTROLLERİ VE FİZİK DEĞİŞKENLERİ
-         */
-        let isLocked = false;
-        let selectedSlot = 0; // 0..4 (BLOCK_TYPES index)
-
-        const player = {
-            pos: new THREE.Vector3(0, 6, 0),
-            vel: new THREE.Vector3(0, 0, 0),
-            height: 1.7,
-            radius: 0.3,
-            speed: 5.5,
-            jumpForce: 8.5,
-            onGround: false,
-            yaw: 0,
-            pitch: 0
         };
 
-        const keys = {
-            w: false, a: false, s: false, d: false, space: false
-        };
-
-        // UI Elementleri
-        const blocker = document.getElementById('blocker');
-        const instructions = document.getElementById('instructions');
-        const crosshair = document.getElementById('crosshair');
-        const hotbarEl = document.getElementById('hotbar');
-        const hudTop = document.getElementById('hud-top');
-        const selectedBlockNameEl = document.getElementById('selected-block-name');
-        const playerCoordsEl = document.getElementById('player-coords');
-
-        // Hotbar Arayüzünü Oluştur
-        function initHotbar() {
-            hotbarEl.innerHTML = '';
-            BLOCK_TYPES.forEach((block, index) => {
-                const slot = document.createElement('div');
-                slot.className = `hotbar-slot relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-2 border-slate-600/80 bg-slate-800/80 flex items-center justify-center cursor-pointer ${index === selectedSlot ? 'active' : ''}`;
-                slot.innerHTML = `
-                    <img src="${block.preview}" alt="${block.name}" class="texture-preview w-8 h-8 sm:w-9 sm:h-9 rounded-sm shadow-md">
-                    <span class="absolute top-0.5 left-1.5 text-[10px] font-bold text-slate-300">${index + 1}</span>
-                `;
-                slot.addEventListener('click', () => selectSlot(index));
-                hotbarEl.appendChild(slot);
-            });
-            updateSelectedText();
+        // Initialize
+        if (!DB.get('users', null)) {
+            DB.set('users', { 'emir': 'qazwsxedc' });
+        }
+        if (!DB.get('posts', null)) {
+            DB.set('posts', []);
+        }
+        if (!DB.get('comments', null)) {
+            DB.set('comments', {});
+        }
+        if (!DB.get('likes', null)) {
+            DB.set('likes', {});
+        }
+        if (!DB.get('badges', null)) {
+            DB.set('badges', {});
+        }
+        if (!DB.get('ticker', null)) {
+            DB.set('ticker', '✨ Hoş geldiniz trefanya\'ya! Neon pembe haber şeridi ✨');
+        }
+        if (!DB.get('poll', null)) {
+            DB.set('poll', { question: 'Anket yok', options: [], votes: {} });
+        }
+        if (!DB.get('weekUser', null)) {
+            DB.set('weekUser', null);
         }
 
-        function selectSlot(index) {
-            selectedSlot = (index + BLOCK_TYPES.length) % BLOCK_TYPES.length;
-            const slots = hotbarEl.querySelectorAll('.hotbar-slot');
-            slots.forEach((s, i) => {
-                if (i === selectedSlot) s.classList.add('active');
-                else s.classList.remove('active');
-            });
-            updateSelectedText();
-        }
+        // ------------------------------------------------------------------
+        // STATE
+        // ------------------------------------------------------------------
+        let currentUser = null;
+        let isAdmin = false;
+        let aiKey = 'AQ.Ab8RN6L_3jwAEFV13X96VcxMXdPvZI8-2n1hEQX_rLuLqqleYw'; // Google AI Studio key
 
-        function updateSelectedText() {
-            selectedBlockNameEl.textContent = BLOCK_TYPES[selectedSlot].name;
-        }
+        // ------------------------------------------------------------------
+        // DOM REFS
+        // ------------------------------------------------------------------
+        const loginScreen = document.getElementById('login-screen');
+        const app = document.getElementById('app');
+        const loginUser = document.getElementById('login-user');
+        const loginPass = document.getElementById('login-pass');
+        const loginError = document.getElementById('login-error');
+        const loginBtn = document.getElementById('login-btn');
+        const registerBtn = document.getElementById('register-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const currentUserSpan = document.getElementById('current-user');
+        const badgeDisplay = document.getElementById('badge-display');
+        const adminPanel = document.getElementById('admin-panel');
+        const postsDiv = document.getElementById('posts');
+        const tickerSpan = document.getElementById('ticker-text');
 
-        initHotbar();
+        // Admin inputs
+        const postTitle = document.getElementById('post-title');
+        const postContent = document.getElementById('post-content');
+        const postFile = document.getElementById('post-file');
+        const addPostBtn = document.getElementById('add-post-btn');
+        const tickerInput = document.getElementById('ticker-input');
+        const updateTickerBtn = document.getElementById('update-ticker-btn');
+        const weekUserSelect = document.getElementById('week-user-select');
+        const setWeekUserBtn = document.getElementById('set-week-user-btn');
+        const pollQuestion = document.getElementById('poll-question');
+        const pollOptions = document.getElementById('poll-options');
+        const createPollBtn = document.getElementById('create-poll-btn');
 
-        /**
-         * POINTER LOCK API (FAREYLE ETRAFA BAKMA)
-         */
-        instructions.addEventListener('click', () => {
-            document.body.requestPointerLock();
-        });
+        // Poll
+        const pollQuestionDisplay = document.getElementById('poll-question-display');
+        const pollOptionsContainer = document.getElementById('poll-options-container');
+        const pollResult = document.getElementById('poll-result');
 
-        document.addEventListener('pointerlockchange', () => {
-            isLocked = (document.pointerLockElement === document.body);
-            if (isLocked) {
-                blocker.classList.add('hidden');
-                crosshair.classList.remove('hidden');
-                hotbarEl.classList.remove('hidden');
-                hudTop.classList.remove('hidden');
-            } else {
-                blocker.classList.remove('hidden');
-                crosshair.classList.add('hidden');
-                hotbarEl.classList.add('hidden');
-                hudTop.classList.add('hidden');
-            }
-        });
+        // AI
+        const aiToggle = document.getElementById('ai-toggle');
+        const aiBox = document.getElementById('ai-box');
+        const aiMessages = document.getElementById('ai-messages');
+        const aiInput = document.getElementById('ai-input');
+        const aiVoiceBtn = document.getElementById('ai-voice-btn');
 
-        document.addEventListener('mousemove', (e) => {
-            if (!isLocked) return;
-            const sensitivity = 0.0022;
-            player.yaw -= e.movementX * sensitivity;
-            player.pitch -= e.movementY * sensitivity;
-            // Yukarı/aşağı bakış açısını sınırla
-            player.pitch = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, player.pitch));
-        });
-
-        // Klavye Kontrolleri
-        document.addEventListener('keydown', (e) => {
-            const code = e.code;
-            if (code === 'KeyW') keys.w = true;
-            if (code === 'KeyA') keys.a = true;
-            if (code === 'KeyS') keys.s = true;
-            if (code === 'KeyD') keys.d = true;
-            if (code === 'Space') keys.space = true;
-
-            // 1-5 Tuşları ile blok seçimi
-            if (code >= 'Digit1' && code <= 'Digit5') {
-                selectSlot(parseInt(code.replace('Digit', '')) - 1);
-            }
-        });
-
-        document.addEventListener('keyup', (e) => {
-            const code = e.code;
-            if (code === 'KeyW') keys.w = false;
-            if (code === 'KeyA') keys.a = false;
-            if (code === 'KeyS') keys.s = false;
-            if (code === 'KeyD') keys.d = false;
-            if (code === 'Space') keys.space = false;
-        });
-
-        // Fare Tekerleği ile Blok Seçimi
-        document.addEventListener('wheel', (e) => {
-            if (!isLocked) return;
-            if (e.deltaY > 0) selectSlot(selectedSlot + 1);
-            else if (e.deltaY < 0) selectSlot(selectedSlot - 1);
-        });
-
-        /**
-         * RAYCASTING (BLOK KIRMA VE KOYMA)
-         */
-        const raycaster = new THREE.Raycaster();
-        raycaster.far = 6; // Erişim mesafesi
-
-        // Sağ tık menüsünü engelle
-        window.addEventListener('contextmenu', (e) => e.preventDefault());
-
-        window.addEventListener('mousedown', (e) => {
-            if (!isLocked) return;
-
-            raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
-            const intersects = raycaster.intersectObjects(blockMeshes);
-
-            if (intersects.length > 0) {
-                const hit = intersects[0];
-                const hitMesh = hit.object;
-
-                if (e.button === 0) {
-                    // SOL TIK: Bloğu kır
-                    removeBlock(hitMesh);
-                } else if (e.button === 2) {
-                    // SAĞ TIK: Yüzeye yeni blok koy
-                    const normal = hit.face.normal;
-                    const nx = hitMesh.userData.x + normal.x;
-                    const ny = hitMesh.userData.y + normal.y;
-                    const nz = hitMesh.userData.z + normal.z;
-
-                    // Oyuncunun tam içine blok koymayı engelle
-                    const dx = Math.abs(player.pos.x - nx);
-                    const dz = Math.abs(player.pos.z - nz);
-                    const feetY = player.pos.y - player.height;
-                    const headY = player.pos.y;
-
-                    const overlapsPlayer = (dx < 0.7 && dz < 0.7 && ny + 0.5 > feetY && ny - 0.5 < headY);
-                    if (!overlapsPlayer) {
-                        addBlock(nx, ny, nz, BLOCK_TYPES[selectedSlot].id);
-                    }
-                }
-            }
-        });
-
-        /**
-         * ÇARPIŞMA KONTROLÜ (COLLISION)
-         */
-        function isSolidAt(x, y, z) {
-            return blocks.has(getBlockKey(Math.round(x), Math.round(y), Math.round(z)));
-        }
-
-        function checkCollision(pos) {
-            const minX = pos.x - player.radius;
-            const maxX = pos.x + player.radius;
-            const minZ = pos.z - player.radius;
-            const maxZ = pos.z + player.radius;
-            const minY = pos.y - player.height;
-            const maxY = pos.y + 0.1;
-
-            for (let x = Math.floor(minX - 0.5); x <= Math.ceil(maxX + 0.5); x++) {
-                for (let y = Math.floor(minY - 0.5); y <= Math.ceil(maxY + 0.5); y++) {
-                    for (let z = Math.floor(minZ - 0.5); z <= Math.ceil(maxZ + 0.5); z++) {
-                        if (isSolidAt(x, y, z)) {
-                            // AABB Kesişim kontrolü
-                            if (
-                                maxX > x - 0.5 && minX < x + 0.5 &&
-                                maxY > y - 0.5 && minY < y + 0.5 &&
-                                maxZ > z - 0.5 && minZ < z + 0.5
-                            ) {
-                                return true;
-                            }
-                        }
-                    }
-                }
+        // ------------------------------------------------------------------
+        // LOGIN / REGISTER
+        // ------------------------------------------------------------------
+        function login(username, password) {
+            const users = DB.get('users', {});
+            if (users[username] && users[username] === password) {
+                currentUser = username;
+                isAdmin = (username === 'emir');
+                loginScreen.style.display = 'none';
+                app.style.display = 'block';
+                currentUserSpan.textContent = username;
+                if (isAdmin) adminPanel.style.display = 'block';
+                else adminPanel.style.display = 'none';
+                updateBadges();
+                renderAll();
+                populateWeekUserSelect();
+                return true;
             }
             return false;
         }
 
-        /**
-         * ANA OYUN DÖNGÜSÜ
-         */
-        const clock = new THREE.Clock();
-
-        function animate() {
-            requestAnimationFrame(animate);
-            const dt = Math.min(clock.getDelta(), 0.05);
-
-            // Kamera açısını güncelle
-            camera.rotation.order = 'YXZ';
-            camera.rotation.y = player.yaw;
-            camera.rotation.x = player.pitch;
-
-            if (isLocked) {
-                // Hareket yönünü hesapla
-                const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
-                const right = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
-
-                const moveDir = new THREE.Vector3(0, 0, 0);
-                if (keys.w) moveDir.add(forward);
-                if (keys.s) moveDir.sub(forward);
-                if (keys.d) moveDir.add(right);
-                if (keys.a) moveDir.sub(right);
-                if (moveDir.lengthSq() > 0) moveDir.normalize();
-
-                // X Ekseni Hareketi ve Çarpışma
-                const nextPosX = player.pos.clone();
-                nextPosX.x += moveDir.x * player.speed * dt;
-                if (!checkCollision(nextPosX)) {
-                    player.pos.x = nextPosX.x;
-                }
-
-                // Z Ekseni Hareketi ve Çarpışma
-                const nextPosZ = player.pos.clone();
-                nextPosZ.z += moveDir.z * player.speed * dt;
-                if (!checkCollision(nextPosZ)) {
-                    player.pos.z = nextPosZ.z;
-                }
-
-                // Zıplama ve Yerçekimi (Y Ekseni)
-                if (keys.space && player.onGround) {
-                    player.vel.y = player.jumpForce;
-                    player.onGround = false;
-                }
-
-                player.vel.y -= 22 * dt; // Yerçekimi
-                const nextPosY = player.pos.clone();
-                nextPosY.y += player.vel.y * dt;
-
-                if (checkCollision(nextPosY)) {
-                    if (player.vel.y < 0) {
-                        player.onGround = true;
-                    }
-                    player.vel.y = 0;
-                } else {
-                    player.pos.y = nextPosY.y;
-                    player.onGround = false;
-                }
-
-                // Haritadan aşağı düşerse başlangıca döndür
-                if (player.pos.y < -15) {
-                    player.pos.set(0, 8, 0);
-                    player.vel.set(0, 0, 0);
-                }
-
-                // Seçili bloğu vurgula
-                raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
-                const intersects = raycaster.intersectObjects(blockMeshes);
-                if (intersects.length > 0) {
-                    const hitMesh = intersects[0].object;
-                    highlightBox.position.copy(hitMesh.position);
-                    highlightBox.visible = true;
-                } else {
-                    highlightBox.visible = false;
-                }
-
-                // Koordinat bilgisi güncelle
-                playerCoordsEl.textContent = `${Math.round(player.pos.x)}, ${Math.round(player.pos.y - player.height)}, ${Math.round(player.pos.z)}`;
+        loginBtn.addEventListener('click', () => {
+            const u = loginUser.value.trim();
+            const p = loginPass.value.trim();
+            if (!u || !p) { loginError.textContent = 'Kullanıcı adı ve şifre gerekli.'; return; }
+            if (login(u, p)) {
+                loginError.textContent = '';
+            } else {
+                loginError.textContent = 'Hatalı giriş!';
             }
-
-            camera.position.copy(player.pos);
-            renderer.render(scene, camera);
-        }
-
-        // Pencere boyutlandırma
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        // Oyunu başlat
-        window.onload = function () {
-            animate();
-        };
+        registerBtn.addEventListener('click', () => {
+            const u = loginUser.value.trim();
+            const p = loginPass.value.trim();
+            if (!u || !p) { loginError.textContent = 'Kullanıcı adı ve şifre gerekli.'; return; }
+            const users = DB.get('users', {});
+            if (users[u]) { loginError.textContent = 'Bu kullanıcı zaten var.'; return; }
+            users[u] = p;
+            DB.set('users', users);
+            loginError.textContent = 'Kayıt başarılı! Giriş yapabilirsiniz.';
+            loginUser.value = '';
+            loginPass.value = '';
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            currentUser = null;
+            isAdmin = false;
+            app.style.display = 'none';
+            loginScreen.style.display = 'flex';
+            currentUserSpan.textContent = 'Misafir';
+            adminPanel.style.display = 'none';
+        });
+
+        // ------------------------------------------------------------------
+        // RENDER POSTS
+        // ------------------------------------------------------------------
+        function renderPosts() {
+            const posts = DB.get('posts', []);
+            const comments = DB.get('comments', {});
+            const likes = DB.get('likes', {});
+            postsDiv.innerHTML = '';
+            if (!posts.length) {
+                postsDiv.innerHTML = '<p style="text-align:center;color:#888;">Henüz gönderi yok.</p>';
+                return;
+            }
+            // Ters sırala (en yeni önce)
+            for (let i = posts.length-1; i >= 0; i--) {
+                const p = posts[i];
+                const pid = p.id;
+                const comms = comments[pid] || [];
+                const likeCount = likes[pid] ? likes[pid].count || 0 : 0;
+                const userLiked = likes[pid] && likes[pid].users && likes[pid].users.includes(currentUser);
+
+                const div = document.createElement('div');
+                div.className = 'post';
+                div.innerHTML = `
+                    <h2>${p.title || 'Başlıksız'}</h2>
+                    <div class="post-meta">${p.author || 'Anonim'} • ${new Date(p.date).toLocaleString()}</div>
+                    ${p.file ? `<div><img src="${p.file}" style="max-width:100%;max-height:200px;border-radius:8px;"/></div>` : ''}
+                    <div class="post-body">${p.content || ''}</div>
+                    <div class="post-actions">
+                        <button class="like-btn ${userLiked?'liked':''}" data-pid="${pid}"><i class="fas fa-heart"></i> ${likeCount}</button>
+                        <button class="comment-toggle" data-pid="${pid}"><i class="fas fa-comment"></i> Yorumlar (${comms.length})</button>
+                        ${isAdmin ? `<button class="delete-post" data-pid="${pid}" style="color:#ff4444;"><i class="fas fa-trash"></i></button>` : ''}
+                    </div>
+                    <div class="comment-section" id="comment-section-${pid}" style="display:none;">
+                        <input type="text" placeholder="Yorum yaz..." class="comment-input" data-pid="${pid}" />
+                        <button class="comment-submit" data-pid="${pid}">Gönder</button>
+                        <div class="comment-list" id="comment-list-${pid}">
+                            ${comms.map(c => `<div class="comment-item"><strong>${c.author}</strong>: ${c.text}</div>`).join('')}
+                        </div>
+                    </div>
+                `;
+                postsDiv.appendChild(div);
+            }
+
+            // Event listeners
+            document.querySelectorAll('.like-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const pid = this.dataset.pid;
+                    if (!currentUser) { alert('Lütfen giriş yapın.'); return; }
+                    toggleLike(pid);
+                });
+            });
+
+            document.querySelectorAll('.comment-toggle').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const pid = this.dataset.pid;
+                    const section = document.getElementById(`comment-section-${pid}`);
+                    section.style.display = section.style.display === 'none' ? 'block' : 'none';
+                });
+            });
+
+            document.querySelectorAll('.comment-submit').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const pid = this.dataset.pid;
+                    const input = document.querySelector(`.comment-input[data-pid="${pid}"]`);
+                    const text = input.value.trim();
+                    if (!text || !currentUser) return;
+                    addComment(pid, text);
+                    input.value = '';
+                });
+            });
+
+            document.querySelectorAll('.delete-post').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (confirm('Bu gönderiyi silmek istediğinize emin misiniz?')) {
+                        deletePost(this.dataset.pid);
+                    }
+                });
+            });
+        }
+
+        // ------------------------------------------------------------------
+        // POST CRUD
+        // ------------------------------------------------------------------
+        function addPost(title, content, fileData) {
+            const posts = DB.get('posts', []);
+            const id = Date.now().toString(36) + Math.random().toString(36).substr(2,5);
+            posts.push({
+                id,
+                title: title || 'Başlıksız',
+                content: content || '',
+                author: currentUser || 'Anonim',
+                date: Date.now(),
+                file: fileData || null
+            });
+            DB.set('posts', posts);
+            renderAll();
+            checkBadges();
+        }
+
+        function deletePost(pid) {
+            let posts = DB.get('posts', []);
+            posts = posts.filter(p => p.id !== pid);
+            DB.set('posts', posts);
+            renderAll();
+        }
+
+        // ------------------------------------------------------------------
+        // LIKES
+        // ------------------------------------------------------------------
+        function toggleLike(pid) {
+            const likes = DB.get('likes', {});
+            if (!likes[pid]) likes[pid] = { count: 0, users: [] };
+            const idx = likes[pid].users.indexOf(currentUser);
+            if (idx > -1) {
+                likes[pid].users.splice(idx, 1);
+                likes[pid].count--;
+            } else {
+                likes[pid].users.push(currentUser);
+                likes[pid].count++;
+            }
+            DB.set('likes', likes);
+            renderPosts();
+        }
+
+        // ------------------------------------------------------------------
+        // COMMENTS
+        // ------------------------------------------------------------------
+        function addComment(pid, text) {
+            const comments = DB.get('comments', {});
+            if (!comments[pid]) comments[pid] = [];
+            comments[pid].push({ author: currentUser, text, date: Date.now() });
+            DB.set('comments', comments);
+            renderPosts();
+            checkBadges();
+        }
+
+        // ------------------------------------------------------------------
+        // TICKER
+        // ------------------------------------------------------------------
+        function updateTicker(text) {
+            DB.set('ticker', text);
+            tickerSpan.textContent = text;
+        }
+
+        // ------------------------------------------------------------------
+        // POLL
+        // ------------------------------------------------------------------
+        function renderPoll() {
+            const poll = DB.get('poll', { question: 'Anket yok', options: [], votes: {} });
+            pollQuestionDisplay.textContent = poll.question || 'Anket yok';
+            pollOptionsContainer.innerHTML = '';
+            pollResult.textContent = '';
+            if (!poll.options || !poll.options.length) {
+                pollOptionsContainer.innerHTML = '<p>Henüz anket yok.</p>';
+                return;
+            }
+            const totalVotes = Object.values(poll.votes).reduce((a,b) => a+b, 0);
+            poll.options.forEach(opt => {
+                const label = document.createElement('label');
+                label.className = 'poll-option';
+                const count = poll.votes[opt] || 0;
+                const pct = totalVotes ? Math.round((count/totalVotes)*100) : 0;
+                label.innerHTML = `<input type="radio" name="poll-vote" value="${opt}" /> ${opt} (${count} oy, %${pct})`;
+                pollOptionsContainer.appendChild(label);
+            });
+            const voteBtn = document.createElement('button');
+            voteBtn.textContent = 'Oy Ver';
+            voteBtn.style.background = '#0f0';
+            voteBtn.style.border = 'none';
+            voteBtn.style.padding = '8px 20px';
+            voteBtn.style.borderRadius = '20px';
+            voteBtn.style.fontWeight = 'bold';
+            voteBtn.style.cursor = 'pointer';
+            voteBtn.addEventListener('click', () => {
+                const selected = document.querySelector('input[name="poll-vote"]:checked');
+                if (!selected) { alert('Bir seçenek seçin.'); return; }
+                if (!currentUser) { alert('Giriş yapın.'); return; }
+                const poll = DB.get('poll', {});
+                if (!poll.votes) poll.votes = {};
+                poll.votes[selected.value] = (poll.votes[selected.value] || 0) + 1;
+                DB.set('poll', poll);
+                renderPoll();
+                checkBadges();
+            });
+            pollOptionsContainer.appendChild(voteBtn);
+        }
+
+        function createPoll(question, optionsArr) {
+            const poll = { question, options: optionsArr, votes: {} };
+            DB.set('poll', poll);
+            renderPoll();
+        }
+
+        // ------------------------------------------------------------------
+        // BADGES
+        // ------------------------------------------------------------------
+        function checkBadges() {
+            if (!currentUser) return;
+            const badges = DB.get('badges', {});
+            if (!badges[currentUser]) badges[currentUser] = [];
+            const userBadges = badges[currentUser];
+            const posts = DB.get('posts', []);
+            const comments = DB.get('comments', {});
+            const likes = DB.get('likes', {});
+            let allComments = 0;
+            for (let pid in comments) allComments += comments[pid].filter(c => c.author === currentUser).length;
+            let allLikes = 0;
+            for (let pid in likes) if (likes[pid].users.includes(currentUser)) allLikes++;
+
+            const badgeList = [];
+            if (posts.some(p => p.author === currentUser)) badgeList.push('📝 İlk Gönderi');
+            if (allComments >= 3) badgeList.push('💬 Yorumcu');
+            if (allLikes >= 5) badgeList.push('❤️ Beğenen');
+            if (DB.get('weekUser', null) === currentUser) badgeList.push('⭐ Haftanın Üyesi');
+
+            const newBadges = badgeList.filter(b => !userBadges.includes(b));
+            if (newBadges.length) {
+                userBadges.push(...newBadges);
+                DB.set('badges', badges);
+                updateBadges();
+                alert(`🎉 Yeni rozet kazandınız: ${newBadges.join(', ')}`);
+            }
+        }
+
+        function updateBadges() {
+            if (!currentUser) return;
+            const badges = DB.get('badges', {});
+            const userBadges = badges[currentUser] || [];
+            badgeDisplay.innerHTML = userBadges.map(b => `<span class="badge badge-earned">${b}</span>`).join(' ');
+        }
+
+        // ------------------------------------------------------------------
+        // WEEK USER
+        // ------------------------------------------------------------------
+        function populateWeekUserSelect() {
+            const users = DB.get('users', {});
+            weekUserSelect.innerHTML = '<option value="">Haftanın Üyesi Seç</option>';
+            for (let u in users) {
+                const opt = document.createElement('option');
+                opt.value = u;
+                opt.textContent = u;
+                weekUserSelect.appendChild(opt);
+            }
+            const current = DB.get('weekUser', null);
+            if (current) weekUserSelect.value = current;
+        }
+
+        function setWeekUser(username) {
+            DB.set('weekUser', username);
+            populateWeekUserSelect();
+            renderAll();
+            checkBadges();
+        }
+
+        // ------------------------------------------------------------------
+        // AI (Niko) - Google AI Studio
+        // ------------------------------------------------------------------
+        async function askAI(prompt) {
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${aiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }]
+                    })
+                });
+                const data = await response.json();
+                return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Üzgünüm, bir hata oluştu.';
+            } catch {
+                return 'Bağlantı hatası. Lütfen tekrar deneyin.';
+            }
+        }
+
+        aiToggle.addEventListener('click', () => {
+            aiBox.style.display = aiBox.style.display === 'none' ? 'block' : 'none';
+        });
+
+        aiInput.addEventListener('keypress', async (e) => {
+            if (e.key === 'Enter') {
+                const msg = aiInput.value.trim();
+                if (!msg) return;
+                aiInput.value = '';
+                addAIMessage(msg, 'user');
+                const reply = await askAI(msg);
+                addAIMessage(reply, 'ai');
+            }
+        });
+
+        function addAIMessage(text, type) {
+            const div = document.createElement('div');
+            div.className = `ai-msg ${type}`;
+            div.textContent = text;
+            aiMessages.appendChild(div);
+            aiMessages.scrollTop = aiMessages.scrollHeight;
+        }
+
+        // Voice
+        if ('webkitSpeechRecognition' in window) {
+            const recognition = new webkitSpeechRecognition();
+            recognition.lang = 'tr-TR';
+            aiVoiceBtn.addEventListener('click', () => {
+                recognition.start();
+            });
+            recognition.onresult = async (event) => {
+                const transcript = event.results[0][0].transcript;
+                aiInput.value = transcript;
+                addAIMessage(transcript, 'user');
+                const reply = await askAI(transcript);
+                addAIMessage(reply, 'ai');
+            };
+        } else {
+            aiVoiceBtn.style.display = 'none';
+        }
+
+        // ------------------------------------------------------------------
+        // RENDER ALL
+        // ------------------------------------------------------------------
+        function renderAll() {
+            renderPosts();
+            renderPoll();
+            const ticker = DB.get('ticker', '✨ Hoş geldiniz trefanya\'ya! Neon pembe haber şeridi ✨');
+            tickerSpan.textContent = ticker;
+            updateBadges();
+            populateWeekUserSelect();
+        }
+
+        // ------------------------------------------------------------------
+        // BACKGROUND ANIMATION (Neon yeşil + mavi)
+        // ------------------------------------------------------------------
+        function initBackground() {
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const count = 60;
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2 + 1,
+                    dx: (Math.random() - 0.5) * 0.5,
+                    dy: (Math.random() - 0.5) * 0.5,
+                    color: Math.random() > 0.5 ? '#0f0' : '#00d4ff'
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.x += p.dx;
+                    p.y += p.dy;
+                    if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 20;
+                    ctx.fill();
+                });
+                // çizgiler
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i+1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const dist = Math.sqrt(dx*dx + dy*dy);
+                        if (dist < 120) {
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.strokeStyle = 'rgba(0,255,0,0.1)';
+                            ctx.lineWidth = 0.5;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+
+        // ------------------------------------------------------------------
+        // EVENT LISTENERS (Admin)
+        // ------------------------------------------------------------------
+        addPostBtn.addEventListener('click', () => {
+            const title = postTitle.value.trim();
+            const content = postContent.value.trim();
+            let fileData = null;
+            if (postFile.files.length) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    fileData = e.target.result;
+                    addPost(title, content, fileData);
+                    postTitle.value = '';
+                    postContent.value = '';
+                    postFile.value = '';
+                };
+                reader.readAsDataURL(postFile.files[0]);
+            } else {
+                addPost(title, content, null);
+                postTitle.value = '';
+                postContent.value = '';
+            }
+        });
+
+        updateTickerBtn.addEventListener('click', () => {
+            const text = tickerInput.value.trim();
+            if (text) {
+                updateTicker(text);
+                tickerInput.value = '';
+            }
+        });
+
+        setWeekUserBtn.addEventListener('click', () => {
+            const user = weekUserSelect.value;
+            if (user) setWeekUser(user);
+        });
+
+        createPollBtn.addEventListener('click', () => {
+            const question = pollQuestion.value.trim();
+            const opts = pollOptions.value.split(',').map(s => s.trim()).filter(s => s);
+            if (question && opts.length >= 2) {
+                createPoll(question, opts);
+                pollQuestion.value = '';
+                pollOptions.value = '';
+            } else {
+                alert('Soru ve en az 2 seçenek girin.');
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // INIT
+        // ------------------------------------------------------------------
+        initBackground();
+        renderAll();
+
+        // Check if already logged in (emir auto-login for demo)
+        // Actually we keep login screen.
+        // If you want auto-login as emir for testing, uncomment:
+        // login('emir', 'qazwsxedc');
+
+        console.log('🚀 trefanya hazır!');
     </script>
 </body>
 </html>
